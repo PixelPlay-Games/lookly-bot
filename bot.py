@@ -20,6 +20,24 @@ ai_client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
 FREE_ITEMS_LIMIT = 10
 FREE_GENS_PER_DAY = 2
 
+# Список моделей: если основная перегружена (503), бот сам переключится на запасную
+MODELS_FALLBACK = ["gemini-3.8-flash", "gemini-3.8-flash-lite", "gemini-2.5-flash"]
+
+async def ask_gemini_json(contents):
+    last_error = None
+    for model_name in MODELS_FALLBACK:
+        try:
+            response = ai_client.models.generate_content(
+                model=model_name,
+                contents=contents,
+                config=genai_types.GenerateContentConfig(response_mime_type="application/json")
+            )
+            return json.loads(response.text)
+        except Exception as e:
+            last_error = e
+            await asyncio.sleep(1)
+    raise last_error
+
 def main_keyboard():
     return InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="👗 Собрать лук", callback_data="make_look")],
@@ -76,12 +94,7 @@ async def handle_clothing_photo(message: types.Message):
     )
 
     try:
-        response = ai_client.models.generate_content(
-            model="gemini-3.8-flash",
-            contents=[img, prompt],
-            config=genai_types.GenerateContentConfig(response_mime_type="application/json")
-        )
-        item_data = json.loads(response.text)
+        item_data = await ask_gemini_json([img, prompt])
         db.add_item(user_id, photo.file_id, item_data)
         
         await wait_msg.edit_text(
@@ -91,8 +104,8 @@ async def handle_clothing_photo(message: types.Message):
             reply_markup=main_keyboard(),
             parse_mode="Markdown"
         )
-    except Exception as e:
-        await wait_msg.edit_text(f"❌ Ошибка: {e}")
+    except Exception:
+        await wait_msg.edit_text("⏳ Нейросеть сейчас немного перегружена. Отправь фото еще раз через пару секунд!")
 
 @dp.callback_query(F.data == "make_look")
 async def choose_occasion(callback: types.CallbackQuery):
@@ -107,7 +120,7 @@ async def choose_occasion(callback: types.CallbackQuery):
 @dp.callback_query(F.data.startswith("gen_"))
 async def generate_outfit(callback: types.CallbackQuery):
     user_id = callback.from_user.id
-    occasion = callback.data.split("_")[1]
+    occasion = callback.data.split("_")
     
     if not db.check_and_increment_gen_limit(user_id, FREE_GENS_PER_DAY):
         await callback.message.edit_text(
@@ -136,12 +149,7 @@ async def generate_outfit(callback: types.CallbackQuery):
     )
 
     try:
-        response = ai_client.models.generate_content(
-            model="gemini-3.8-flash",
-            contents=prompt,
-            config=genai_types.GenerateContentConfig(response_mime_type="application/json")
-        )
-        result = json.loads(response.text)
+        result = await ask_gemini_json(prompt)
         selected_ids = result.get("selected_ids", [])
         selected_items = [i for i in items if i["id"] in selected_ids]
 
@@ -157,8 +165,8 @@ async def generate_outfit(callback: types.CallbackQuery):
             reply_markup=main_keyboard(),
             parse_mode="Markdown"
         )
-    except Exception as e:
-        await callback.message.answer(f"Ошибка подбора: {e}", reply_markup=main_keyboard())
+    except Exception:
+        await callback.message.answer("⏳ Сервер ИИ сейчас перегружен. Нажми «Собрать лук» еще раз!", reply_markup=main_keyboard())
 
 @dp.callback_query(F.data == "my_wardrobe")
 async def show_wardrobe(callback: types.CallbackQuery):
