@@ -1,0 +1,211 @@
+import asyncio
+import json
+import os
+from io import BytesIO
+from PIL import Image
+from aiohttp import web
+
+from aiogram import Bot, Dispatcher, F, types
+from aiogram.filters import Command
+from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, LabeledPrice, PreCheckoutQuery
+from google import genai
+from google.genai import types as genai_types
+
+import db
+
+bot = Bot(token=os.environ.get("BOT_TOKEN"))
+dp = Dispatcher()
+ai_client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
+
+FREE_ITEMS_LIMIT = 10
+FREE_GENS_PER_DAY = 2
+
+def main_keyboard():
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="👗 Собрать лук", callback_data="make_look")],
+        [InlineKeyboardButton(text="🗄 Мой гардероб", callback_data="my_wardrobe"),
+         InlineKeyboardButton(text="⭐ Купить PRO", callback_data="buy_pro")]
+    ])
+
+@dp.message(Command("start"))
+async def cmd_start(message: types.Message):
+    db.get_or_create_user(message.from_user.id, message.from_user.username)
+    await message.answer(
+        "👋 Привет! Я твой персональный ИИ-стилист **Lookly**.\n\n"
+        "📸 **Просто отправь мне фото любой своей вещи** (футболки, джинсов, кроссовок) — я добавлю её в твой цифровой шкаф.\n"
+        "✨ Когда загрузишь хотя бы 3–4 вещи, нажми **«Собрать лук»**!",
+        reply_markup=main_keyboard(),
+        parse_mode="Markdown"
+    )
+
+@dp.message(Command("delete_me"))
+async def cmd_delete(message: types.Message):
+    db.delete_user_data(message.from_user.id)
+    await message.answer("🗑 Все твои данные и гардероб полностью удалены из базы.")
+
+@dp.message(F.photo)
+async def handle_clothing_photo(message: types.Message):
+    user_id = message.from_user.id
+    user = db.get_or_create_user(user_id, message.from_user.username)
+    
+    if not user.get("is_pro"):
+        count = db.get_user_items_count(user_id)
+        if count >= FREE_ITEMS_LIMIT:
+            await message.answer(
+                f"🔒 В бесплатной версии можно сохранить до {FREE_ITEMS_LIMIT} вещей.\n"
+                "Оформи **PRO-доступ**, чтобы оцифровать весь гардероб без ограничений!",
+                reply_markup=main_keyboard(),
+                parse_mode="Markdown"
+            )
+            return
+
+    wait_msg = await message.answer("🔍 Анализирую вещь...")
+    
+    photo = message.photo[-1]
+    file_info = await bot.get_file(photo.file_id)
+    photo_bytes = await bot.download_file(file_info.file_path)
+    img = Image.open(BytesIO(photo_bytes.read()))
+
+    prompt = (
+        "Ты профессиональный стилист. Проанализируй одежду или обувь на фото и верни ТОЛЬКО валидный JSON со следующими ключами:\n"
+        '{"category": "top | bottom | outerwear | shoes | accessory", '
+        '"color": "основной цвет на русском", '
+        '"style": "стиль на русском (кэжуал, офис, спорт и т.д.)", '
+        '"season": "сезон на русском", '
+        '"description": "короткое название вещи из 2-4 слов на русском"}'
+    )
+
+    try:
+        response = ai_client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=[img, prompt],
+            config=genai_types.GenerateContentConfig(response_mime_type="application/json")
+        )
+        item_data = json.loads(response.text)
+        db.add_item(user_id, photo.file_id, item_data)
+        
+        await wait_msg.edit_text(
+            f"✅ Добавлено в гардероб:\n"
+            f"**{item_data.get('description')}**\n"
+            f"🎨 Цвет: {item_data.get('color')} | 🏷 Стиль: {item_data.get('style')}",
+            reply_markup=main_keyboard(),
+            parse_mode="Markdown"
+        )
+    except Exception:
+        await wait_msg.edit_text("❌ Не удалось распознать вещь. Попробуй сфотографировать её при лучшем освещении.")
+
+@dp.callback_query(F.data == "make_look")
+async def choose_occasion(callback: types.CallbackQuery):
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="☕ Прогулка / Кэжуал", callback_data="gen_casual"),
+         InlineKeyboardButton(text="💼 Офис / Учеба", callback_data="gen_office")],
+        [InlineKeyboardButton(text="🥂 Свидание / Вечер", callback_data="gen_date"),
+         InlineKeyboardButton(text="🏃 Спорт / Комфорт", callback_data="gen_sport")]
+    ])
+    await callback.message.edit_text("Куда собираемся? Выбери настроение образа:", reply_markup=kb)
+
+@dp.callback_query(F.data.startswith("gen_"))
+async def generate_outfit(callback: types.CallbackQuery):
+    user_id = callback.from_user.id
+    occasion = callback.data.split("_")[1]
+    
+    if not db.check_and_increment_gen_limit(user_id, FREE_GENS_PER_DAY):
+        await callback.message.edit_text(
+            f"⏳ Бесплатный лимит ({FREE_GENS_PER_DAY} образа в день) исчерпан.\n"
+            "Подключи **PRO**, чтобы подбирать луки без ограничений!",
+            reply_markup=main_keyboard(),
+            parse_mode="Markdown"
+        )
+        return
+
+    items = db.get_user_wardrobe(user_id)
+    if len(items) < 2:
+        await callback.message.edit_text("🤷‍♂️ В шкафу пока маловато вещей. Отправь мне хотя бы 2–3 фото одежды!", reply_markup=main_keyboard())
+        return
+
+    await callback.message.edit_text("✨ Подбираю идеальное сочетание из твоих вещей...")
+
+    wardrobe_text = "\n".join([f"ID:{i['id']} | {i['category']} | {i['description']} ({i['color']}, {i['style']})" for i in items])
+    
+    prompt = (
+        f"Вот список вещей пользователя:\n{wardrobe_text}\n\n"
+        f"Собери лучший образ под повод: {occasion}. "
+        "Верни ТОЛЬКО валидный JSON:\n"
+        '{"selected_ids": [список числовых ID выбранных вещей], '
+        '"advice": "короткий совет стилиста на русском, как это красиво носить и почему вещи сочетаются"}'
+    )
+
+    try:
+        response = ai_client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=prompt,
+            config=genai_types.GenerateContentConfig(response_mime_type="application/json")
+        )
+        result = json.loads(response.text)
+        selected_ids = result.get("selected_ids", [])
+        selected_items = [i for i in items if i["id"] in selected_ids]
+
+        if not selected_items:
+            await callback.message.answer("Не удалось собрать подходящий комплект. Добавь еще пару базовых вещей!", reply_markup=main_keyboard())
+            return
+
+        media = [types.InputMediaPhoto(media=item["file_id"]) for item in selected_items[:10]]
+        await bot.send_media_group(chat_id=user_id, media=media)
+        await bot.send_message(
+            chat_id=user_id,
+            text=f"🔥 **Твой образ готов!**\n\n💡 *Совет стилиста:* {result.get('advice')}",
+            reply_markup=main_keyboard(),
+            parse_mode="Markdown"
+        )
+    except Exception:
+        await callback.message.answer("Произошла ошибка при подборе. Попробуй еще раз!", reply_markup=main_keyboard())
+
+@dp.callback_query(F.data == "my_wardrobe")
+async def show_wardrobe(callback: types.CallbackQuery):
+    items = db.get_user_wardrobe(callback.from_user.id)
+    if not items:
+        await callback.message.edit_text("Твой гардероб пуст. Просто отправь мне фото одежды!", reply_markup=main_keyboard())
+        return
+    text = "🗄 **Твои вещи:**\n\n" + "\n".join([f"• {i['description']} ({i['color']})" for i in items])
+    await callback.message.edit_text(text, reply_markup=main_keyboard(), parse_mode="Markdown")
+
+@dp.callback_query(F.data == "buy_pro")
+async def send_invoice(callback: types.CallbackQuery):
+    prices = [LabeledPrice(label="PRO-доступ навсегда", amount=150)]
+    await bot.send_invoice(
+        chat_id=callback.from_user.id,
+        title="PRO ИИ-Стилист",
+        description="Безлимитный гардероб и неограниченный подбор образов каждый день!",
+        payload="pro_forever",
+        currency="XTR",
+        prices=prices
+    )
+
+@dp.pre_checkout_query()
+async def pre_checkout_handler(pre_checkout_query: PreCheckoutQuery):
+    await pre_checkout_query.answer(ok=True)
+
+@dp.message(F.successful_payment)
+async def successful_payment_handler(message: types.Message):
+    db.supabase.table("users").update({"is_pro": True}).eq("user_id", message.from_user.id).execute()
+    await message.answer("🎉 Оплата прошла успешно! Тебе открыт полный **PRO-доступ** без ограничений!", parse_mode="Markdown")
+
+async def health_check(request):
+    return web.Response(text="Lookly Bot is alive!")
+
+async def start_web_server():
+    app = web.Application()
+    app.router.add_get("/", health_check)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    port = int(os.environ.get("PORT", 8080))
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
+
+async def main():
+    await start_web_server()
+    await bot.delete_webhook(drop_pending_updates=True)
+    await dp.start_polling(bot)
+
+if __name__ == "__main__":
+    asyncio.run(main())
