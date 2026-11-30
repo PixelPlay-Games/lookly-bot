@@ -20,11 +20,11 @@ ai_client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
 FREE_ITEMS_LIMIT = 10
 FREE_GENS_PER_DAY = 2
 
+
 MODELS_FALLBACK = [
-    "gemini-2.5-flash",
-    "gemini-2.5-flash-lite",
     "gemini-3.8-flash",
-    "gemini-3.8-flash-lite"
+    "gemini-3.8-flash",
+    "gemini-3.8-pro"
 ]
 
 async def ask_gemini_json(contents):
@@ -39,8 +39,9 @@ async def ask_gemini_json(contents):
             return json.loads(response.text)
         except Exception as e:
             last_error = e
-            await asyncio.sleep(0.5)
+            await asyncio.sleep(1.5)
     raise last_error
+
 
 def main_keyboard():
     return InlineKeyboardMarkup(inline_keyboard=[
