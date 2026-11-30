@@ -75,7 +75,7 @@ async def handle_clothing_photo(message: types.Message):
         '"description": "короткое название вещи из 2-4 слов на русском"}'
     )
 
-        try:
+    try:
         response = ai_client.models.generate_content(
             model="gemini-2.0-flash",
             contents=[img, prompt],
@@ -93,7 +93,6 @@ async def handle_clothing_photo(message: types.Message):
         )
     except Exception as e:
         await wait_msg.edit_text(f"❌ Ошибка: {e}")
-
 
 @dp.callback_query(F.data == "make_look")
 async def choose_occasion(callback: types.CallbackQuery):
@@ -138,7 +137,7 @@ async def generate_outfit(callback: types.CallbackQuery):
 
     try:
         response = ai_client.models.generate_content(
-            model="gemini-2.5-flash",
+            model="gemini-2.0-flash",
             contents=prompt,
             config=genai_types.GenerateContentConfig(response_mime_type="application/json")
         )
@@ -158,8 +157,8 @@ async def generate_outfit(callback: types.CallbackQuery):
             reply_markup=main_keyboard(),
             parse_mode="Markdown"
         )
-    except Exception:
-        await callback.message.answer("Произошла ошибка при подборе. Попробуй еще раз!", reply_markup=main_keyboard())
+    except Exception as e:
+        await callback.message.answer(f"Ошибка подбора: {e}", reply_markup=main_keyboard())
 
 @dp.callback_query(F.data == "my_wardrobe")
 async def show_wardrobe(callback: types.CallbackQuery):
