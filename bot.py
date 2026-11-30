@@ -75,9 +75,9 @@ async def handle_clothing_photo(message: types.Message):
         '"description": "короткое название вещи из 2-4 слов на русском"}'
     )
 
-    try:
+        try:
         response = ai_client.models.generate_content(
-            model="gemini-2.5-flash",
+            model="gemini-2.0-flash",
             contents=[img, prompt],
             config=genai_types.GenerateContentConfig(response_mime_type="application/json")
         )
@@ -91,8 +91,9 @@ async def handle_clothing_photo(message: types.Message):
             reply_markup=main_keyboard(),
             parse_mode="Markdown"
         )
-    except Exception:
-        await wait_msg.edit_text("❌ Не удалось распознать вещь. Попробуй сфотографировать её при лучшем освещении.")
+    except Exception as e:
+        await wait_msg.edit_text(f"❌ Ошибка: {e}")
+
 
 @dp.callback_query(F.data == "make_look")
 async def choose_occasion(callback: types.CallbackQuery):
