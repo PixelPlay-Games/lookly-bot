@@ -20,14 +20,18 @@ ai_client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
 FREE_ITEMS_LIMIT = 10
 FREE_GENS_PER_DAY = 2
 
-# Список моделей: если основная перегружена (503), бот сам переключится на запасную
-MODELS_FALLBACK = ["gemini-3.8-flash", "gemini-3.8-flash-lite", "gemini-2.5-flash"]
+MODELS_FALLBACK = [
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-3.8-flash",
+    "gemini-3.8-flash-lite"
+]
 
 async def ask_gemini_json(contents):
     last_error = None
     for model_name in MODELS_FALLBACK:
         try:
-            response = ai_client.models.generate_content(
+            response = await ai_client.aio.models.generate_content(
                 model=model_name,
                 contents=contents,
                 config=genai_types.GenerateContentConfig(response_mime_type="application/json")
@@ -35,7 +39,7 @@ async def ask_gemini_json(contents):
             return json.loads(response.text)
         except Exception as e:
             last_error = e
-            await asyncio.sleep(1)
+            await asyncio.sleep(0.5)
     raise last_error
 
 def main_keyboard():
@@ -104,8 +108,9 @@ async def handle_clothing_photo(message: types.Message):
             reply_markup=main_keyboard(),
             parse_mode="Markdown"
         )
-    except Exception:
-        await wait_msg.edit_text("⏳ Нейросеть сейчас немного перегружена. Отправь фото еще раз через пару секунд!")
+    except Exception as e:
+        err_text = str(e)[:120]
+        await wait_msg.edit_text(f"⏳ Сбой ИИ ({err_text}). Попробуй еще раз!")
 
 @dp.callback_query(F.data == "make_look")
 async def choose_occasion(callback: types.CallbackQuery):
@@ -165,8 +170,9 @@ async def generate_outfit(callback: types.CallbackQuery):
             reply_markup=main_keyboard(),
             parse_mode="Markdown"
         )
-    except Exception:
-        await callback.message.answer("⏳ Сервер ИИ сейчас перегружен. Нажми «Собрать лук» еще раз!", reply_markup=main_keyboard())
+    except Exception as e:
+        err_text = str(e)[:120]
+        await callback.message.answer(f"⏳ Сбой подбора ({err_text}). Нажми кнопку еще раз!", reply_markup=main_keyboard())
 
 @dp.callback_query(F.data == "my_wardrobe")
 async def show_wardrobe(callback: types.CallbackQuery):
