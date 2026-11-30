@@ -20,16 +20,16 @@ ai_client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
 FREE_ITEMS_LIMIT = 10
 FREE_GENS_PER_DAY = 2
 
-
 MODELS_FALLBACK = [
     "gemini-3.8-flash",
     "gemini-3.8-flash",
-    "gemini-3.8-pro"
+    "gemini-3.8-flash",
+    "gemini-3.8-flash"
 ]
 
 async def ask_gemini_json(contents):
     last_error = None
-    for model_name in MODELS_FALLBACK:
+    for attempt, model_name in enumerate(MODELS_FALLBACK, start=1):
         try:
             response = await ai_client.aio.models.generate_content(
                 model=model_name,
@@ -39,8 +39,9 @@ async def ask_gemini_json(contents):
             return json.loads(response.text)
         except Exception as e:
             last_error = e
-            await asyncio.sleep(1.5)
+            await asyncio.sleep(attempt * 1.5)
     raise last_error
+
 
 
 def main_keyboard():
