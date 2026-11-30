@@ -77,7 +77,7 @@ async def handle_clothing_photo(message: types.Message):
 
     try:
         response = ai_client.models.generate_content(
-            model="gemini-2.0-flash",
+            model="gemini-3.8-flash",
             contents=[img, prompt],
             config=genai_types.GenerateContentConfig(response_mime_type="application/json")
         )
@@ -137,7 +137,7 @@ async def generate_outfit(callback: types.CallbackQuery):
 
     try:
         response = ai_client.models.generate_content(
-            model="gemini-2.0-flash",
+            model="gemini-3.8-flash",
             contents=prompt,
             config=genai_types.GenerateContentConfig(response_mime_type="application/json")
         )
