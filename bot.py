@@ -327,6 +327,13 @@ def run_virtual_tryon(person_bytes, garment_bytes, category_type):
                     img_idx += 1
                 elif p.get("parameter_has_default"):
                     kwargs[pname] = p.get("parameter_default")
+                elif "str" in ptype or "text" in ptype:
+                    kwargs[pname] = "fashion clothing item"
+                elif "bool" in ptype:
+                    kwargs[pname] = True
+                elif "int" in ptype or "float" in ptype or "number" in ptype:
+                    kwargs[pname] = 20
+
 
             res = client.predict(**kwargs, api_name=target_ep)
             out_path = res if isinstance(res, (list, tuple)) else res
