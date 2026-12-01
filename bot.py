@@ -285,6 +285,29 @@ async def api_delete_look(request):
     return web.json_response({"status": "ok"})
 
 def run_virtual_tryon(person_bytes, garment_bytes, category_type):
+    errors = []
+    person_path = "/tmp/tryon_person.jpg"
+    garment_path = "/tmp/tryon_garment.jpg"
+    with open(person_path, "wb") as f:
+        f.write(person_bytes)
+    with open(garment_path, "wb") as f:
+        f.write(garment_bytes)
+
+    try:
+        client = Client("Kwai-Kolors/Kolors-Virtual-Try-On")
+        res = client.predict(
+            handle_file(person_path),
+            handle_file(garment_path),
+            0,
+            True,
+            api_name="/tryon"
+        )
+        out_path = res[0] if isinstance(res, (list, tuple)) else res
+        with open(out_path, "rb") as f:
+            return base64.b64encode(f.read()).decode("utf-8"), None
+    except Exception as e:
+        errors.append(f"HF: {str(e)[:80]}")
+
     try:
         p_img = Image.open(BytesIO(person_bytes)).convert("RGB")
         g_img = Image.open(BytesIO(garment_bytes)).convert("RGB")
@@ -292,10 +315,9 @@ def run_virtual_tryon(person_bytes, garment_bytes, category_type):
         prompt = (
             "Generate a realistic fashion photo where the person from the first photo "
             "is wearing the clothing item shown in the second photo. "
-            "Keep the exact face, hair, body shape, pose, and background of the person from the first photo. "
-            "Natural lighting, realistic fabric folds."
+            "Keep the exact face, hair, body shape, pose, and background of the person."
         )
-        for img_model in ["gemini-3.5-flash-image", "gemini-2.5-flash-image"]:
+        for img_model in ["gemini-3.8-flash-image", "gemini-3.5-flash-image"]:
             try:
                 response = sync_client.models.generate_content(
                     model=img_model,
@@ -304,14 +326,13 @@ def run_virtual_tryon(person_bytes, garment_bytes, category_type):
                 )
                 for part in response.candidates[0].content.parts:
                     if getattr(part, "inline_data", None) and part.inline_data.data:
-                        return base64.b64encode(part.inline_data.data).decode("utf-8")
-            except Exception:
-                continue
-    except Exception:
-        pass
-    return None
+                        return base64.b64encode(part.inline_data.data).decode("utf-8"), None
+            except Exception as ge:
+                errors.append(f"{img_model}: {str(ge)[:80]}")
+    except Exception as e:
+        errors.append(str(e)[:80])
 
-
+    return None, " | ".join(errors)
 
 async def api_try_on(request):
     data = await request.json()
@@ -329,12 +350,13 @@ async def api_try_on(request):
         garment_bytes = garment_stream.read()
 
         loop = asyncio.get_running_loop()
-        result_b64 = await loop.run_in_executor(None, run_virtual_tryon, person_bytes, garment_bytes, category_type)
+        result_b64, err_text = await loop.run_in_executor(None, run_virtual_tryon, person_bytes, garment_bytes, category_type)
         if not result_b64:
-            return web.json_response({"error": "Сервер примерочной сейчас занят. Попробуйте через минуту."})
+            return web.json_response({"error": f"Примерочная: {err_text}"})
         return web.json_response({"result_base64": "data:image/jpeg;base64," + result_b64})
     except Exception as e:
         return web.json_response({"error": f"Ошибка примерки: {str(e)[:100]}"})
+
 
 
 async def start_web_server():
