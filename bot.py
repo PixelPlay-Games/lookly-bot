@@ -258,15 +258,19 @@ async def api_create_invoice(request):
     )
     return web.json_response({"invoice_link": link})
 async def api_save_look(request):
-    data = await request.json()
-    user_id = int(data.get("user_id", 0))
-    occasion = data.get("occasion", "")
-    advice = data.get("advice", "")
-    items = data.get("items", [])
-    if not user_id or not items:
-        return web.json_response({"error": "Нет данных образа"}, status=400)
-    saved = db.save_look(user_id, occasion, advice, items)
-    return web.json_response({"status": "ok", "look": saved})
+    try:
+        data = await request.json()
+        user_id = int(data.get("user_id", 0))
+        occasion = data.get("occasion", "")
+        advice = data.get("advice", "")
+        items = data.get("items", [])
+        if not user_id or not items:
+            return web.json_response({"error": "Нет данных образа"}, status=400)
+        db.save_look(user_id, occasion, advice, items)
+        return web.json_response({"status": "ok"})
+    except Exception as e:
+        return web.json_response({"error": f"Ошибка БД: {str(e)[:100]}"}, status=500)
+
 
 async def api_get_looks(request):
     user_id = int(request.query.get("user_id", 0))
@@ -289,37 +293,46 @@ def run_virtual_tryon(person_bytes, garment_bytes, category_type):
         f.write(garment_bytes)
 
     try:
-        client = Client("Kwai-Kolors/Kolors-Virtual-Try-On")
+        client = Client("levihsu/OOTDiffusion")
         res = client.predict(
-            person_img=handle_file(person_path),
-            garment_img=handle_file(garment_path),
-            seed=42,
-            randomize_seed=True,
-            api_name="/tryon"
+            vton_img=handle_file(person_path),
+            garm_img=handle_file(garment_path),
+            n_samples=1,
+            n_steps=20,
+            image_scale=2.0,
+            seed=-1,
+            api_name="/process_hd"
         )
-        out_path = res if isinstance(res, (list, tuple)) else res
+        first = res if isinstance(res, (list, tuple)) else res
+        out_path = first["image"] if isinstance(first, dict) else first
         with open(out_path, "rb") as f:
             return base64.b64encode(f.read()).decode("utf-8")
     except Exception:
         pass
 
     try:
-        client = Client("yisol/IDM-VTON")
-        res = client.predict(
-            dict={"background": handle_file(person_path), "layers": [], "composite": None},
-            garm_img=handle_file(garment_path),
-            garment_des="fashion clothing item",
-            is_checked=True,
-            is_checked_crop=False,
-            denoise_steps=20,
-            seed=42,
-            api_name="/tryon"
+        p_img = Image.open(BytesIO(person_bytes)).convert("RGB")
+        g_img = Image.open(BytesIO(garment_bytes)).convert("RGB")
+        sync_client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
+        prompt = (
+            "Generate a realistic full-body fashion try-on photograph where the person from the first image "
+            "is wearing the exact clothing item shown in the second image. "
+            "Preserve the person's face, body proportions, pose, skin tone, and background naturally. "
+            "High quality studio fashion photography."
         )
-        out_path = res if isinstance(res, (list, tuple)) else res
-        with open(out_path, "rb") as f:
-            return base64.b64encode(f.read()).decode("utf-8")
+        response = sync_client.models.generate_content(
+            model="gemini-3.5-flash-image",
+            contents=[p_img, g_img, prompt],
+            config=genai_types.GenerateContentConfig(response_modalities=["IMAGE"])
+        )
+        for part in response.candidates.content.parts:
+            if getattr(part, "inline_data", None):
+                return base64.b64encode(part.inline_data.data).decode("utf-8")
     except Exception:
-        return None
+        pass
+
+    return None
+
 
 async def api_try_on(request):
     data = await request.json()
