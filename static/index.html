@@ -328,3 +328,132 @@
             </div>
         </div>
     </section>
+    <section id="tab-pro" class="tab-content">
+        <div class="centurion-card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:22px;">
+                <div>
+                    <div class="brand-kicker" style="margin-bottom:4px;">Private Membership</div>
+                    <div style="font-family:var(--serif); font-size:28px; letter-spacing:2px; color:var(--champagne);">LOOKLY PRIVÉ</div>
+                </div>
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#E8D8B9" stroke-width="1.2"><polygon points="12 2 15.2 8.8 22 12 15.2 15.2 12 22 8.8 15.2 2 12 8.8 8.8 12 2"/></svg>
+            </div>
+            <div style="font-size:11px; letter-spacing:3px; color:var(--gold); font-family:monospace; margin-bottom:10px;" id="card-member-num">CARD NO. 0000 • LIFETIME</div>
+            <div style="font-size:13px; color:var(--muted); line-height:1.5;">Полный доступ к закрытым инструментам стилиста без дневных ограничений</div>
+
+            <ul class="vip-perks">
+                <li>
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#E8D8B9" stroke-width="1.5" style="flex-shrink:0; margin-top:2px;"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>Подбор часов и аксессуаров</strong> — ИИ завершает каждый образ украшениями из вашей коллекции</span>
+                </li>
+                <li>
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#E8D8B9" stroke-width="1.5" style="flex-shrink:0; margin-top:2px;"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>Шопинг-аудит «Что докупить»</strong> — точечные рекомендации вещей под ваш текущий гардероб</span>
+                </li>
+                <li>
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#E8D8B9" stroke-width="1.5" style="flex-shrink:0; margin-top:2px;"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>Капсула на 5 дней</strong> — готовое расписание сочетаний на всю рабочую неделю</span>
+                </li>
+                <li>
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#E8D8B9" stroke-width="1.5" style="flex-shrink:0; margin-top:2px;"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>Безлимитный архив и образы</strong> — снятие всех ограничений на загрузку и генерацию</span>
+                </li>
+            </ul>
+            <button class="btn-primary" id="buy-pro-btn">Активировать навсегда • 150 Stars</button>
+        </div>
+    </section>
+
+    <nav class="bottom-nav">
+        <div class="nav-item active" data-tab="wardrobe" data-title="Архив вещей">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+            <span>Гардероб</span>
+        </div>
+        <div class="nav-item" data-tab="atelier" data-title="Ателье образов">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><polygon points="12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9 12 2"/></svg>
+            <span>Стилист</span>
+        </div>
+        <div class="nav-item" data-tab="pro" data-title="Клубная карта">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <span>Privé</span>
+        </div>
+    </nav>
+    <script>
+        const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+        if (tg) {
+            tg.ready();
+            tg.expand();
+            try { if (tg.requestFullscreen) tg.requestFullscreen(); } catch (e) {}
+            try { tg.setHeaderColor('#08080A'); tg.setBackgroundColor('#08080A'); } catch (e) {}
+        }
+
+        let userId = Number(new URLSearchParams(window.location.search).get('uid')) || 0;
+        if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
+            userId = tg.initDataUnsafe.user.id;
+        } else if (tg && tg.initData) {
+            try {
+                const params = new URLSearchParams(tg.initData);
+                const u = JSON.parse(params.get('user') || '{}');
+                if (u.id) userId = u.id;
+            } catch (e) {}
+        }
+        if (userId) {
+            localStorage.setItem('lookly_uid', userId);
+            document.getElementById('card-member-num').innerText = 'CARD NO. ' + String(userId).slice(-6) + ' • LIFETIME';
+        } else {
+            userId = Number(localStorage.getItem('lookly_uid')) || 0;
+        }
+
+        let selectedOccasion = 'casual';
+        let selectedCategory = 'all';
+        let allWardrobeItems = [];
+        let currentGeneratedLook = null;
+
+        const savedCity = localStorage.getItem('lookly_city');
+        if (savedCity) document.getElementById('city-input').value = savedCity;
+
+        function notify(msg) {
+            if (tg && tg.showAlert) tg.showAlert(msg);
+            else alert(msg);
+        }
+
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => {
+                document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                document.getElementById('tab-' + item.dataset.tab).classList.add('active');
+                item.classList.add('active');
+                document.getElementById('page-title').innerText = item.dataset.title;
+            });
+        });
+
+        document.querySelectorAll('.cat-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+                document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                selectedCategory = pill.dataset.cat;
+                renderWardrobe();
+            });
+        });
+
+        document.querySelectorAll('.story-card').forEach(card => {
+            card.addEventListener('click', () => {
+                document.querySelectorAll('.story-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                selectedOccasion = card.dataset.occ;
+            });
+        });
+
+        async function deleteWardrobeItem(itemId, e) {
+            e.stopPropagation();
+            if (!confirm('Удалить эту вещь из гардероба?')) return;
+            try {
+                await fetch('/api/delete_item', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId, item_id: itemId })
+                });
+                allWardrobeItems = allWardrobeItems.filter(i => i.id !== itemId);
+                renderWardrobe();
+            } catch (err) {
+                notify('Не удалось удалить вещь');
+            }
+        }
