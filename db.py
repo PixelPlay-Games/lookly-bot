@@ -60,13 +60,13 @@ import json
 
 def save_look(user_id: int, occasion: str, advice: str, items: list):
     data = {
-        "user_id": user_id,
-        "occasion": occasion,
-        "advice": advice,
+        "user_id": int(user_id),
+        "occasion": str(occasion),
+        "advice": str(advice),
         "items_json": json.dumps(items, ensure_ascii=False)
     }
     res = supabase.table("looks").insert(data).execute()
-    return res.data[0] if res.data else {}
+    return res.data if res.data else {"ok": True}
 
 def get_user_looks(user_id: int) -> list:
     res = supabase.table("looks").select("*").eq("user_id", user_id).order("id", desc=True).execute()
@@ -81,3 +81,5 @@ def get_user_looks(user_id: int) -> list:
 
 def delete_look(user_id: int, look_id: int):
     supabase.table("looks").delete().eq("user_id", user_id).eq("id", look_id).execute()
+
+
