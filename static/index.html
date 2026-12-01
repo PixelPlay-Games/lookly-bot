@@ -212,7 +212,19 @@
             try { tg.setHeaderColor('#0A0A0C'); tg.setBackgroundColor('#0A0A0C'); } catch (e) {}
         }
 
-        const userId = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user.id : 123456789;
+                let userId = 0;
+        if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
+            userId = tg.initDataUnsafe.user.id;
+        } else if (tg && tg.initData) {
+            try {
+                const params = new URLSearchParams(tg.initData);
+                const u = JSON.parse(params.get('user') || '{}');
+                if (u.id) userId = u.id;
+            } catch (e) {}
+        }
+        if (userId) localStorage.setItem('lookly_uid', userId);
+        else userId = Number(localStorage.getItem('lookly_uid')) || 0;
+
         let selectedOccasion = 'casual';
 
         function notify(msg) {
