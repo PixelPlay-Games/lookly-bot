@@ -504,7 +504,7 @@
             }
         });
 
-        document.getElementById('btn-save-look').addEventListener('click', async () => {
+                document.getElementById('btn-save-look').addEventListener('click', async () => {
             if (!currentGeneratedLook) return;
             try {
                 const res = await fetch('/api/save_look', {
@@ -519,10 +519,12 @@
                 });
                 const data = await res.json();
                 if (data.status === 'ok') notify('Образ сохранён в «Мои образы»!');
+                else notify(data.error || 'Не удалось сохранить');
             } catch (e) {
-                notify('Ошибка сохранения');
+                notify('Ошибка сети при сохранении');
             }
         });
+
 
         async function executeTryOn(personBase64) {
             if (!currentGeneratedLook || !currentGeneratedLook.items.length) return;
