@@ -204,11 +204,25 @@ async def api_generate_look(request):
     if len(items) < 2:
         return web.json_response({"error": "Добавьте в гардероб хотя бы 2–3 вещи для создания образа."})
 
+    user = db.get_or_create_user(user_id)
+    is_pro = bool(user.get("is_pro"))
+
     if not db.check_and_increment_gen_limit(user_id, FREE_GENS_PER_DAY):
-        return web.json_response({"error": f"Дневной лимит ({FREE_GENS_PER_DAY} образа) исчерпан. Откройте Privé PRO."})
+        return web.json_response({"error": f"Дневной лимит ({FREE_GENS_PER_DAY} образа) исчерпан. Активируйте Privé PRO для безлимита."})
 
     weather_info = await get_city_weather(city)
     weather_block = f"\nАктуальная погода: {weather_info}\nОбязательно подбери одежду и верхний слой строго по этой температуре и погоде!" if weather_info else ""
+
+    if is_pro:
+        acc_rule = (
+            "2. Клиент имеет статус PRIVÉ PRO: если в гардеробе есть подходящие аксессуары (часы, цепочки, браслеты, ремни, очки, сумки), "
+            "ОБЯЗАТЕЛЬНО включи их ID в образ и подробно поясни в вердикте, почему именно эти часы или цепочка подходят к этому комплекту."
+        )
+    else:
+        acc_rule = (
+            "2. Клиент на базовом тарифе: подбери только одежду и обувь (не добавляй аксессуары), а в конце совета одной фразой намекни, "
+            "какой тип аксессуара (например, часы или цепь) завершил бы этот образ в режиме PRIVÉ PRO."
+        )
 
     wardrobe_text = "\n".join([
         f"ID:{i['id']} | Категория:{i['category']} | {i['description']} (Цвет: {i['color']}, Стиль: {i['style']}, Сезон: {i['season']})"
@@ -219,10 +233,10 @@ async def api_generate_look(request):
         f"Собери безупречный образ в эстетике Quiet Luxury под повод: {occasion}.{weather_block}\n"
         "Правила подбора:\n"
         "1. Собери гармоничную базу (верх + низ, и при необходимости верхнюю одежду и обувь).\n"
-        "2. Если в гардеробе есть подходящие аксессуары (часы, цепочки, браслеты, ремни, очки, сумки), ОБЯЗАТЕЛЬНО включи их ID в образ и отдельно поясни в совете, почему именно эти часы/цепочка/аксессуар подходят под этот стиль и крой.\n"
+        f"{acc_rule}\n"
         "Верни ТОЛЬКО валидный JSON:\n"
-        '{"selected_ids": [список числовых ID выбранных вещей и аксессуаров], '
-        '"advice": "лаконичный, экспертный совет персонального стилиста на русском (укажи, как носить комплект, как он подходит под погоду и почему выбраны конкретные аксессуары)"}'
+        '{"selected_ids": [список числовых ID выбранных вещей], '
+        '"advice": "лаконичный, экспертный совет персонального стилиста на русском"}'
     )
 
     try:
@@ -236,6 +250,7 @@ async def api_generate_look(request):
         })
     except Exception:
         return web.json_response({"error": "Стилист сейчас занят. Нажмите кнопку еще раз."})
+
 
 async def api_delete_item(request):
     data = await request.json()
@@ -372,6 +387,52 @@ async def api_try_on(request):
     except Exception as e:
         return web.json_response({"error": f"Ошибка примерки: {str(e)[:100]}"})
 
+async def api_wardrobe_audit(request):
+    data = await request.json()
+    user_id = int(data.get("user_id", 0))
+    mode = data.get("mode", "audit")
+
+    user = db.get_or_create_user(user_id)
+    if not user.get("is_pro"):
+        return web.json_response({"error": "PRO_REQUIRED"})
+
+    items = db.get_user_wardrobe(user_id)
+    if len(items) < 2:
+        return web.json_response({"error": "Добавьте в гардероб хотя бы 2–3 вещи для анализа."})
+
+    wardrobe_text = "\n".join([
+        f"- {i['description']} (Категория: {i['category']}, Цвет: {i['color']}, Стиль: {i['style']}, Сезон: {i['season']})"
+        for i in items
+    ])
+
+    if mode == "capsule":
+        task_text = (
+            "Составь готовую капсулу на 5 рабочих и выходных дней из вещей клиента. "
+            "Распиши 5 конкретных сочетаний (День 1 — День 5) из имеющихся вещей так, чтобы образы не повторялись и выглядели дорого."
+        )
+    else:
+        task_text = (
+            "Проведи профессиональный аудит текущего гардероба в стиле Quiet Luxury. "
+            "1) Оцени сильные стороны текущей базы. "
+            "2) Назови ровно 4 конкретные вещи или аксессуара (например, кожаный ремень, тёмно-синий блейзер, лоферы, минималистичные часы), "
+            "которые нужно докупить, чтобы количество сочетаний выросло в 3 раза, и объясни с чем из гардероба клиента их носить."
+        )
+
+    prompt = (
+        f"Гардероб клиента:\n{wardrobe_text}\n\n"
+        f"{task_text}\n"
+        "Верни ТОЛЬКО валидный JSON:\n"
+        '{"title": "Заголовок отчёта на русском", "report": "структурированный, понятный текст от стилиста с абзацами (используй переносы строк \\n)"}'
+    )
+
+    try:
+        res = await ask_gemini_json(prompt)
+        return web.json_response({
+            "title": res.get("title", "Персональный отчёт стилиста"),
+            "report": res.get("report", "")
+        })
+    except Exception:
+        return web.json_response({"error": "Не удалось сформировать отчёт. Попробуйте через пару секунд."})
 
 
 async def start_web_server():
@@ -386,6 +447,7 @@ async def start_web_server():
     app.router.add_post("/api/save_look", api_save_look)
     app.router.add_get("/api/looks", api_get_looks)
     app.router.add_post("/api/delete_look", api_delete_look)
+    app.router.add_post("/api/wardrobe_audit", api_wardrobe_audit)
     app.router.add_post("/api/try_on", api_try_on)
 
 
