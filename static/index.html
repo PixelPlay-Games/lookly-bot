@@ -78,3 +78,53 @@
         }
         .cat-pill.active { background: var(--text); color: #08080A; border-color: var(--text); font-weight: 600; }
         .wardrobe-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+        .item-card { background: var(--surface); border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
+        .item-podium {
+            width: 100%; aspect-ratio: 3/4; background: var(--podium);
+            position: relative; display: flex; align-items: center; justify-content: center;
+        }
+        .item-podium img { width: 100%; height: 100%; object-fit: contain; padding: 12px; mix-blend-mode: multiply; }
+        .item-badge {
+            position: absolute; bottom: 8px; left: 8px; background: rgba(8, 8, 10, 0.82);
+            backdrop-filter: blur(6px); padding: 3px 8px; border-radius: 6px;
+            font-size: 9px; font-weight: 600; letter-spacing: 1px; color: var(--champagne); text-transform: uppercase;
+        }
+        .del-btn {
+            position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%;
+            background: rgba(8, 8, 10, 0.72); border: none; color: #FFF;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+        }
+        .item-meta-box { padding: 11px 12px; }
+        .item-title { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 3px; }
+        .item-sub { font-size: 11px; color: var(--muted); }
+        .story-rail {
+            display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 22px;
+            scroll-snap-type: x mandatory; scrollbar-width: none;
+        }
+        .story-rail::-webkit-scrollbar { display: none; }
+        .story-card {
+            min-width: 156px; scroll-snap-align: start; border-radius: 20px; padding: 18px 16px;
+            background: var(--surface); border: 1px solid var(--border); cursor: pointer;
+            display: flex; flex-direction: column; justify-content: space-between; min-height: 136px; transition: 0.22s;
+        }
+        .story-card.selected {
+            background: linear-gradient(155deg, #231E16 0%, #121215 100%);
+            border-color: var(--champagne); box-shadow: 0 10px 26px rgba(194, 168, 120, 0.14);
+        }
+        .story-idx { font-family: var(--serif); font-style: italic; font-size: 15px; color: var(--gold); }
+        .story-title { font-family: var(--serif); font-size: 21px; font-weight: 600; color: var(--text); line-height: 1.1; margin: 8px 0 4px; }
+        .story-desc { font-size: 11px; color: var(--muted); line-height: 1.35; }
+        .climate-bar {
+            display: flex; align-items: center; gap: 12px; background: var(--surface);
+            border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; margin-bottom: 20px;
+        }
+        .climate-input {
+            background: transparent; border: none; color: var(--text); font-family: var(--sans);
+            font-size: 14px; font-weight: 500; width: 100%; outline: none;
+        }
+        .btn-primary {
+            width: 100%; padding: 17px; border-radius: 16px; border: none;
+            background: var(--champagne); color: #08080A; font-family: var(--sans);
+            font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
