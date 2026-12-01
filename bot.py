@@ -293,20 +293,35 @@ def run_virtual_tryon(person_bytes, garment_bytes, category_type):
     with open(garment_path, "wb") as f:
         f.write(garment_bytes)
 
-    try:
-        client = Client("Kwai-Kolors/Kolors-Virtual-Try-On")
-        res = client.predict(
-            handle_file(person_path),
-            handle_file(garment_path),
-            0,
-            True,
-            api_name="/tryon"
-        )
-        out_path = res[0] if isinstance(res, (list, tuple)) else res
-        with open(out_path, "rb") as f:
-            return base64.b64encode(f.read()).decode("utf-8"), None
-    except Exception as e:
-        errors.append(f"HF: {str(e)[:80]}")
+    for space_name in ["Kwai-Kolors/Kolors-Virtual-Try-On", "yisol/IDM-VTON"]:
+        try:
+            client = Client(space_name)
+            if "Kolors" in space_name:
+                res = client.predict(
+                    handle_file(person_path),
+                    handle_file(garment_path),
+                    0,
+                    True,
+                    fn_index=0
+                )
+            else:
+                res = client.predict(
+                    {"background": handle_file(person_path), "layers": [], "composite": None},
+                    handle_file(garment_path),
+                    "clothing item",
+                    True,
+                    False,
+                    20,
+                    42,
+                    fn_index=0
+                )
+            out_path = res if isinstance(res, (list, tuple)) else res
+            if isinstance(out_path, dict):
+                out_path = out_path.get("path") or out_path.get("url")
+            with open(out_path, "rb") as f:
+                return base64.b64encode(f.read()).decode("utf-8"), None
+        except Exception as e:
+            errors.append(f"{space_name.split('/')[-1]}: {str(e)[:70]}")
 
     try:
         p_img = Image.open(BytesIO(person_bytes)).convert("RGB")
@@ -317,22 +332,23 @@ def run_virtual_tryon(person_bytes, garment_bytes, category_type):
             "is wearing the clothing item shown in the second photo. "
             "Keep the exact face, hair, body shape, pose, and background of the person."
         )
-        for img_model in ["gemini-3.8-flash-image", "gemini-3.5-flash-image"]:
+        for img_model in ["gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation"]:
             try:
                 response = sync_client.models.generate_content(
                     model=img_model,
                     contents=[p_img, g_img, prompt],
                     config=genai_types.GenerateContentConfig(response_modalities=["TEXT", "IMAGE"])
                 )
-                for part in response.candidates[0].content.parts:
+                for part in response.candidates.content.parts:
                     if getattr(part, "inline_data", None) and part.inline_data.data:
                         return base64.b64encode(part.inline_data.data).decode("utf-8"), None
             except Exception as ge:
-                errors.append(f"{img_model}: {str(ge)[:80]}")
+                errors.append(f"{img_model}: {str(ge)[:70]}")
     except Exception as e:
-        errors.append(str(e)[:80])
+        errors.append(str(e)[:70])
 
     return None, " | ".join(errors)
+
 
 async def api_try_on(request):
     data = await request.json()
