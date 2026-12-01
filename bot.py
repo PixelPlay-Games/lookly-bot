@@ -25,11 +25,12 @@ APP_URL = os.environ.get("RENDER_EXTERNAL_URL", "https://onrender.com")
 FREE_ITEMS_LIMIT = 10
 FREE_GENS_PER_DAY = 2
 MODELS_FALLBACK = [
-    "gemini-2.5-flash",
-    "gemini-2.5-flash-lite",
     "gemini-3.8-flash",
-    "gemini-2.5-flash"
+    "gemini-3.8-flash",
+    "gemini-3.8-flash-preview",
+    "gemini-3.8-flash"
 ]
+
 
 
 
