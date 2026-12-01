@@ -257,6 +257,92 @@ async def api_create_invoice(request):
         prices=[LabeledPrice(label="LOOKLY PRIVÉ", amount=150)]
     )
     return web.json_response({"invoice_link": link})
+async def api_save_look(request):
+    data = await request.json()
+    user_id = int(data.get("user_id", 0))
+    occasion = data.get("occasion", "")
+    advice = data.get("advice", "")
+    items = data.get("items", [])
+    if not user_id or not items:
+        return web.json_response({"error": "Нет данных образа"}, status=400)
+    saved = db.save_look(user_id, occasion, advice, items)
+    return web.json_response({"status": "ok", "look": saved})
+
+async def api_get_looks(request):
+    user_id = int(request.query.get("user_id", 0))
+    looks = db.get_user_looks(user_id)
+    return web.json_response({"looks": looks})
+
+async def api_delete_look(request):
+    data = await request.json()
+    user_id = int(data.get("user_id", 0))
+    look_id = int(data.get("look_id", 0))
+    db.delete_look(user_id, look_id)
+    return web.json_response({"status": "ok"})
+
+def run_virtual_tryon(person_bytes, garment_bytes, category_type):
+    person_path = "/tmp/tryon_person.jpg"
+    garment_path = "/tmp/tryon_garment.jpg"
+    with open(person_path, "wb") as f:
+        f.write(person_bytes)
+    with open(garment_path, "wb") as f:
+        f.write(garment_bytes)
+
+    try:
+        client = Client("Kwai-Kolors/Kolors-Virtual-Try-On")
+        res = client.predict(
+            person_img=handle_file(person_path),
+            garment_img=handle_file(garment_path),
+            seed=42,
+            randomize_seed=True,
+            api_name="/tryon"
+        )
+        out_path = res if isinstance(res, (list, tuple)) else res
+        with open(out_path, "rb") as f:
+            return base64.b64encode(f.read()).decode("utf-8")
+    except Exception:
+        pass
+
+    try:
+        client = Client("yisol/IDM-VTON")
+        res = client.predict(
+            dict={"background": handle_file(person_path), "layers": [], "composite": None},
+            garm_img=handle_file(garment_path),
+            garment_des="fashion clothing item",
+            is_checked=True,
+            is_checked_crop=False,
+            denoise_steps=20,
+            seed=42,
+            api_name="/tryon"
+        )
+        out_path = res if isinstance(res, (list, tuple)) else res
+        with open(out_path, "rb") as f:
+            return base64.b64encode(f.read()).decode("utf-8")
+    except Exception:
+        return None
+
+async def api_try_on(request):
+    data = await request.json()
+    person_b64 = data.get("person_base64", "")
+    garment_file_id = data.get("garment_file_id", "")
+    category_type = data.get("category", "top")
+
+    if not person_b64 or not garment_file_id:
+        return web.json_response({"error": "Загрузите ваше фото для примерки"}, status=400)
+
+    try:
+        person_bytes = base64.b64decode(person_b64.split(",")[-1])
+        file_info = await bot.get_file(garment_file_id)
+        garment_stream = await bot.download_file(file_info.file_path)
+        garment_bytes = garment_stream.read()
+
+        loop = asyncio.get_running_loop()
+        result_b64 = await loop.run_in_executor(None, run_virtual_tryon, person_bytes, garment_bytes, category_type)
+        if not result_b64:
+            return web.json_response({"error": "Сервер примерочной сейчас занят. Попробуйте через минуту."})
+        return web.json_response({"result_base64": "data:image/jpeg;base64," + result_b64})
+    except Exception as e:
+        return web.json_response({"error": f"Ошибка примерки: {str(e)[:100]}"})
 
 
 async def start_web_server():
@@ -268,6 +354,10 @@ async def start_web_server():
     app.router.add_post("/api/generate_look", api_generate_look)
     app.router.add_post("/api/create_invoice", api_create_invoice)
     app.router.add_post("/api/delete_item", api_delete_item)
+    app.router.add_post("/api/save_look", api_save_look)
+    app.router.add_get("/api/looks", api_get_looks)
+    app.router.add_post("/api/delete_look", api_delete_look)
+    app.router.add_post("/api/try_on", api_try_on)
 
 
     runner = web.AppRunner(app)
