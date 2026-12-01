@@ -403,8 +403,8 @@ document.getElementById('page-title').innerText = titles[item.dataset.tab] || 'L
             loadSavedLooks();
         }
 
-        function renderWardrobe() {
-            const list = document.getElementById('wardrobe-list');
+                function renderWardrobe() {
+            const list = document.getElementById('wardrobe-grid');
             const looksContainer = document.getElementById('saved-looks-list');
             if (selectedCategory === 'looks') {
                 list.style.display = 'none';
@@ -437,14 +437,14 @@ document.getElementById('page-title').innerText = titles[item.dataset.tab] || 'L
                 const data = await res.json();
                 if (data.is_pro) {
                     document.getElementById('user-tier').innerText = 'PRIVÉ PRO';
-                    const btn = document.getElementById('buy-pro-btn');
-                    btn.innerText = 'Клубная карта активна';
-                    btn.disabled = true;
+                    const btn = document.getElementById('btn-buy-pro');
+                    if (btn) { btn.innerText = 'Клубная карта активна'; btn.disabled = true; }
                 }
                 allWardrobeItems = data.items || [];
                 renderWardrobe();
             } catch (e) {}
         }
+
         function compressImage(file) {
             return new Promise((resolve) => {
                 const img = new Image();
@@ -456,8 +456,7 @@ document.getElementById('page-title').innerText = titles[item.dataset.tab] || 'L
                         if (w > h) { h = Math.round(h * max / w); w = max; }
                         else { w = Math.round(w * max / h); h = max; }
                     }
-                    canvas.width = w;
-                    canvas.height = h;
+                    canvas.width = w; canvas.height = h;
                     canvas.getContext('2d').drawImage(img, 0, 0, w, h);
                     resolve(canvas.toDataURL('image/jpeg', 0.8));
                 };
@@ -471,7 +470,6 @@ document.getElementById('page-title').innerText = titles[item.dataset.tab] || 'L
             const overlay = document.getElementById('ai-overlay');
             document.getElementById('ai-overlay-text').innerText = 'Оцифровываем предмет...';
             overlay.classList.add('active');
-
             try {
                 const base64Img = await compressImage(file);
                 const res = await fetch('/api/upload', {
@@ -489,8 +487,12 @@ document.getElementById('page-title').innerText = titles[item.dataset.tab] || 'L
             }
             e.target.value = '';
         });
+        function haptic(style = 'light') {
+            try { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(style); } catch (e) {}
+        }
 
-        document.getElementById('btn-gen-look').addEventListener('click', async () => {
+        document.getElementById('btn-generate').addEventListener('click', async () => {
+            haptic('medium');
             const cityVal = document.getElementById('city-input').value.trim();
             if (cityVal) localStorage.setItem('lookly_city', cityVal);
 
@@ -507,7 +509,7 @@ document.getElementById('page-title').innerText = titles[item.dataset.tab] || 'L
                 overlay.classList.remove('active');
                 if (data.error) { notify(data.error); return; }
 
-                const wBadge = document.getElementById('look-weather-badge');
+                const wBadge = document.getElementById('look-weather');
                 if (data.weather) {
                     document.getElementById('look-weather-text').innerText = data.weather;
                     wBadge.style.display = 'inline-flex';
@@ -515,21 +517,19 @@ document.getElementById('page-title').innerText = titles[item.dataset.tab] || 'L
                     wBadge.style.display = 'none';
                 }
 
-                document.getElementById('look-items-images').innerHTML = buildSpreadHtml(data.items);
-                document.getElementById('look-advice-text').innerText = data.advice;
+                document.getElementById('look-items').innerHTML = buildSpreadHtml(data.items);
+                document.getElementById('look-comment').innerText = data.advice;
 
-                currentGeneratedLook = {
-                    occasion: selectedOccasion,
-                    advice: data.advice,
-                    items: data.items
-                };
-                document.getElementById('look-result-box').classList.add('visible');
+                currentGeneratedLook = { occasion: selectedOccasion, advice: data.advice, items: data.items };
+                document.getElementById('look-result').classList.add('visible');
             } catch (e) {
                 overlay.classList.remove('active');
                 notify('Ошибка генерации');
             }
         });
+
         document.getElementById('btn-save-look').addEventListener('click', async () => {
+            haptic('light');
             if (!currentGeneratedLook) return;
             try {
                 const res = await fetch('/api/save_look', {
@@ -543,14 +543,13 @@ document.getElementById('page-title').innerText = titles[item.dataset.tab] || 'L
                     })
                 });
                 const data = await res.json();
-                if (data.status === 'ok') notify('Образ сохранён в ваш Лукбук');
+                if (data.status === 'ok') notify('Образ сохранён в Лукбук');
                 else notify(data.error || 'Не удалось сохранить');
-            } catch (e) {
-                notify('Ошибка сети');
-            }
+            } catch (e) { notify('Ошибка сети'); }
         });
 
         async function runProAudit(mode) {
+            haptic('medium');
             const overlay = document.getElementById('ai-overlay');
             document.getElementById('ai-overlay-text').innerText = mode === 'capsule' ? 'Собираем капсулу на 5 дней...' : 'Проводим аудит гардероба...';
             overlay.classList.add('active');
@@ -563,14 +562,14 @@ document.getElementById('page-title').innerText = titles[item.dataset.tab] || 'L
                 const data = await res.json();
                 overlay.classList.remove('active');
                 if (data.error === 'PRO_REQUIRED') {
-                    notify('Доступно по клубной карте LOOKLY PRIVÉ (150 Stars).');
+                    notify('Доступно по клубной карте LOOKLY Privé (150 Stars).');
                     document.querySelector('[data-tab="pro"]').click();
                     return;
                 }
                 if (data.error) { notify(data.error); return; }
                 document.getElementById('audit-title').innerText = data.title;
                 document.getElementById('audit-text').innerText = data.report;
-                document.getElementById('audit-result-box').classList.add('visible');
+                document.getElementById('audit-result').classList.add('visible');
             } catch (e) {
                 overlay.classList.remove('active');
                 notify('Ошибка соединения');
@@ -580,7 +579,8 @@ document.getElementById('page-title').innerText = titles[item.dataset.tab] || 'L
         document.getElementById('btn-audit-buy').addEventListener('click', () => runProAudit('audit'));
         document.getElementById('btn-audit-capsule').addEventListener('click', () => runProAudit('capsule'));
 
-        document.getElementById('buy-pro-btn').addEventListener('click', async () => {
+        document.getElementById('btn-buy-pro').addEventListener('click', async () => {
+            haptic('medium');
             try {
                 const res = await fetch('/api/create_invoice', {
                     method: 'POST',
