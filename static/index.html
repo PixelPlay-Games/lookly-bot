@@ -293,7 +293,7 @@
         }
         if (userId) {
             localStorage.setItem('lookly_uid', userId);
-            document.getElementById('card-member-num').innerText = 'CARD NO. ' + String(userId).slice(-6) + ' • LIFETIME';
+        
         } else {
             userId = Number(localStorage.getItem('lookly_uid')) || 0;
         }
