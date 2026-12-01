@@ -45,7 +45,7 @@ async def ask_gemini_json(contents):
 async def cmd_start(message: types.Message):
     db.get_or_create_user(message.from_user.id, message.from_user.username)
     kb = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="Открыть LOOKLY Atelier", web_app=WebAppInfo(url=APP_URL))]
+            [InlineKeyboardButton(text="Открыть LOOKLY Atelier", web_app=WebAppInfo(url=f"{APP_URL}?uid={message.from_user.id}"))]
     ])
     await message.answer(
         "Добро пожаловать в **LOOKLY** — ваше персональное ИИ-ателье и цифровой архив гардероба.\n\n"
