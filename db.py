@@ -31,8 +31,12 @@ def add_item(user_id: int, file_id: str, item_data: dict):
     supabase.table("wardrobe").insert(data).execute()
 
 def get_user_wardrobe(user_id: int) -> list:
-    res = supabase.table("wardrobe").select("*").eq("user_id", user_id).execute()
+    res = supabase.table("wardrobe").select("*").eq("user_id", user_id).order("id", desc=True).execute()
     return res.data
+
+def delete_item(user_id: int, item_id: int):
+    supabase.table("wardrobe").delete().eq("user_id", user_id).eq("id", item_id).execute()
+
 
 def check_and_increment_gen_limit(user_id: int, free_limit: int = 2) -> bool:
     user = get_or_create_user(user_id)
