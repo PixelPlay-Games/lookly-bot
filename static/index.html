@@ -32,10 +32,11 @@
         .editorial-banner { display: flex; align-items: center; justify-content: space-between; gap: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 16px 18px; margin-bottom: 24px; cursor: pointer; }
         .add-circle { width: 42px; height: 42px; border-radius: 14px; background: var(--accent); color: #0A0A0C; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .sec-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 12px; font-weight: 600; color: var(--muted); }
-        .cat-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 16px; scrollbar-width: none; }
+               .cat-scroll { display: flex; gap: 20px; overflow-x: auto; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border); scrollbar-width: none; }
         .cat-scroll::-webkit-scrollbar { display: none; }
-        .cat-pill { padding: 8px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: 0.2s; }
-        .cat-pill.active { background: var(--text); color: #0A0A0C; border-color: var(--text); font-weight: 600; }
+        .cat-pill { padding: 4px 0 10px; border: none; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: 0.2s; margin-bottom: -15px; }
+        .cat-pill.active { color: var(--text); border-bottom-color: var(--accent); font-weight: 700; }
+
         .wardrobe-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
         .item-card { background: var(--surface); border-radius: 18px; padding: 8px; border: 1px solid var(--border); }
         .item-podium { width: 100%; aspect-ratio: 3/4; background: var(--podium); border-radius: 12px; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
@@ -110,7 +111,8 @@
         <div class="tier-chip" id="user-tier">FREE</div>
     </header>
 
-    <section id="tab-wardrobe" class="tab-content active">
+     <section id="tab-wardrobe" class="tab-content active">
+
         <input type="file" id="photo-input" accept="image/*" style="display:none">
         <label for="photo-input" class="editorial-banner">
             <div>
@@ -315,7 +317,9 @@
                 document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
                 document.getElementById('tab-' + item.dataset.tab).classList.add('active');
                 item.classList.add('active');
-                document.getElementById('page-title').innerText = item.dataset.title;
+                const titles = { wardrobe: 'Гардероб', atelier: 'Стилист', pro: 'Privé' };
+document.getElementById('page-title').innerText = titles[item.dataset.tab] || 'Lookly';
+
             });
         });
 
