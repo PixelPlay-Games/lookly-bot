@@ -293,61 +293,52 @@ def run_virtual_tryon(person_bytes, garment_bytes, category_type):
     with open(garment_path, "wb") as f:
         f.write(garment_bytes)
 
-    for space_name in ["Kwai-Kolors/Kolors-Virtual-Try-On", "yisol/IDM-VTON"]:
+    spaces = [
+        "Nymbo/Virtual-Try-On",
+        "franciszzj/Leffa",
+        "Kwai-Kolors/Kolors-Virtual-Try-On",
+        "yisol/IDM-VTON"
+    ]
+    for space_name in spaces:
         try:
             client = Client(space_name)
-            if "Kolors" in space_name:
-                res = client.predict(
-                    handle_file(person_path),
-                    handle_file(garment_path),
-                    0,
-                    True,
-                    fn_index=0
-                )
-            else:
-                res = client.predict(
-                    {"background": handle_file(person_path), "layers": [], "composite": None},
-                    handle_file(garment_path),
-                    "clothing item",
-                    True,
-                    False,
-                    20,
-                    42,
-                    fn_index=0
-                )
+            api_info = client.view_api(return_format="dict")
+            endpoints = list(api_info.get("named_endpoints", {}).keys())
+            if not endpoints:
+                errors.append(f"{space_name.split('/')[-1]}: no endpoints")
+                continue
+            target_ep = endpoints
+            for ep in endpoints:
+                if "tryon" in ep.lower() or "predict" in ep.lower() or "run" in ep.lower() or "viton" in ep.lower():
+                    target_ep = ep
+                    break
+
+            ep_params = api_info["named_endpoints"][target_ep].get("parameters", [])
+            kwargs = {}
+            img_idx = 0
+            for p in ep_params:
+                pname = p.get("parameter_name") or p.get("label")
+                ptype = str(p.get("type", "")).lower()
+                if "image" in ptype or "file" in ptype or "dict" in ptype or "editor" in ptype:
+                    val = handle_file(person_path) if img_idx == 0 else handle_file(garment_path)
+                    if "dict" in ptype or "editor" in ptype:
+                        val = {"background": val, "layers": [], "composite": None}
+                    kwargs[pname] = val
+                    img_idx += 1
+                elif p.get("parameter_has_default"):
+                    kwargs[pname] = p.get("parameter_default")
+
+            res = client.predict(**kwargs, api_name=target_ep)
             out_path = res if isinstance(res, (list, tuple)) else res
             if isinstance(out_path, dict):
                 out_path = out_path.get("path") or out_path.get("url")
             with open(out_path, "rb") as f:
                 return base64.b64encode(f.read()).decode("utf-8"), None
         except Exception as e:
-            errors.append(f"{space_name.split('/')[-1]}: {str(e)[:70]}")
-
-    try:
-        p_img = Image.open(BytesIO(person_bytes)).convert("RGB")
-        g_img = Image.open(BytesIO(garment_bytes)).convert("RGB")
-        sync_client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
-        prompt = (
-            "Generate a realistic fashion photo where the person from the first photo "
-            "is wearing the clothing item shown in the second photo. "
-            "Keep the exact face, hair, body shape, pose, and background of the person."
-        )
-        for img_model in ["gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation"]:
-            try:
-                response = sync_client.models.generate_content(
-                    model=img_model,
-                    contents=[p_img, g_img, prompt],
-                    config=genai_types.GenerateContentConfig(response_modalities=["TEXT", "IMAGE"])
-                )
-                for part in response.candidates.content.parts:
-                    if getattr(part, "inline_data", None) and part.inline_data.data:
-                        return base64.b64encode(part.inline_data.data).decode("utf-8"), None
-            except Exception as ge:
-                errors.append(f"{img_model}: {str(ge)[:70]}")
-    except Exception as e:
-        errors.append(str(e)[:70])
+            errors.append(f"{space_name.split('/')[-1]}: {str(e)[:65]}")
 
     return None, " | ".join(errors)
+
 
 
 async def api_try_on(request):
