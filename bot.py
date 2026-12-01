@@ -62,11 +62,15 @@ async def ask_gemini_json(contents):
                 contents=contents,
                 config=genai_types.GenerateContentConfig(response_mime_type="application/json")
             )
-            return json.loads(response.text)
+            parsed = json.loads(response.text)
+            if isinstance(parsed, list) and len(parsed) > 0:
+                return parsed[0]
+            return parsed
         except Exception as e:
             last_error = e
             await asyncio.sleep(attempt * 1.2)
     raise last_error
+
 
 
 @dp.message(Command("start"))
