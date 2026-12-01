@@ -495,3 +495,55 @@
                 container.innerHTML = '';
             }
         }
+        async function deleteSavedLook(lookId) {
+            if (!confirm('Удалить образ из лукбука?')) return;
+            await fetch('/api/delete_look', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: userId, look_id: lookId })
+            });
+            loadSavedLooks();
+        }
+
+        function renderWardrobe() {
+            const list = document.getElementById('wardrobe-list');
+            const looksContainer = document.getElementById('saved-looks-list');
+            if (selectedCategory === 'looks') {
+                list.style.display = 'none';
+                looksContainer.style.display = 'block';
+                loadSavedLooks();
+                return;
+            }
+            list.style.display = 'grid';
+            looksContainer.style.display = 'none';
+
+            const filtered = selectedCategory === 'all'
+                ? allWardrobeItems
+                : allWardrobeItems.filter(i => i.category === selectedCategory);
+
+            document.getElementById('items-counter').innerText = filtered.length + ' вещей';
+            list.innerHTML = '';
+            filtered.forEach(item => {
+                list.innerHTML += '<div class="item-card">' +
+                    '<div class="item-podium"><span class="item-badge">' + (item.style || 'Base') + '</span>' +
+                    '<button class="del-btn" onclick="deleteWardrobeItem(' + item.id + ', event)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' +
+                    '<img src="/api/photo/' + item.file_id + '" loading="lazy"></div>' +
+                    '<div class="item-meta-box"><div class="item-title">' + item.description + '</div>' +
+                    '<div class="item-sub">' + item.color + ' • ' + item.season + '</div></div></div>';
+            });
+        }
+
+        async function loadWardrobe() {
+            try {
+                const res = await fetch('/api/wardrobe?user_id=' + userId);
+                const data = await res.json();
+                if (data.is_pro) {
+                    document.getElementById('user-tier').innerText = 'PRIVÉ PRO';
+                    const btn = document.getElementById('buy-pro-btn');
+                    btn.innerText = 'Клубная карта активна';
+                    btn.disabled = true;
+                }
+                allWardrobeItems = data.items || [];
+                renderWardrobe();
+            } catch (e) {}
+        }
