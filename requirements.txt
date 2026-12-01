@@ -2,10 +2,6 @@ aiogram
 google-genai
 supabase
 Pillow
-aiohttp
-aiogram
-google-genai
-supabase
-Pillow
 pillow-heif
 aiohttp
+gradio_client
