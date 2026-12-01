@@ -154,7 +154,7 @@ async def api_upload(request):
         except Exception:
             pass
 
- prompt = (
+        prompt = (
             "Ты люксовый фэшн-стилист. Проанализируй вещь или аксессуар на фото и верни ТОЛЬКО валидный JSON:\n"
             '{"category": "top | bottom | outerwear | shoes | accessory", '
             '"color": "цвет на русском с большой буквы", '
