@@ -33,24 +33,33 @@ MODELS_FALLBACK = [
 
 
 def cutout_to_white_bg(raw_bytes):
-    try:
-        temp_path = "/tmp/input_item.jpg"
-        with open(temp_path, "wb") as f:
-            f.write(raw_bytes)
-        hf_client = Client("not-lain/background-removal")
-        result_path = hf_client.predict(image=handle_file(temp_path), api_name="/image")
-        if isinstance(result_path, (list, tuple)):
-            result_path = result_path[0]
-        fg = Image.open(result_path).convert("RGBA")
-        white_bg = Image.new("RGBA", fg.size, (255, 255, 255, 255))
-        white_bg.paste(fg, (0, 0), fg)
-        final_img = white_bg.convert("RGB")
-        out = BytesIO()
-        final_img.save(out, format="JPEG", quality=88)
-        return out.getvalue(), final_img
-    except Exception:
-        img = Image.open(BytesIO(raw_bytes)).convert("RGB")
-        return raw_bytes, img
+    temp_path = "/tmp/input_item.jpg"
+    with open(temp_path, "wb") as f:
+        f.write(raw_bytes)
+
+    spaces = [
+        ("briaai/RMBG-1.4", "/predict"),
+        ("not-lain/background-removal", "/image"),
+    ]
+    for space_id, endpoint in spaces:
+        try:
+            hf_client = Client(space_id)
+            result_path = hf_client.predict(handle_file(temp_path), api_name=endpoint)
+            if isinstance(result_path, (list, tuple)):
+                result_path = result_path
+            fg = Image.open(result_path).convert("RGBA")
+            white_bg = Image.new("RGBA", fg.size, (255, 255, 255, 255))
+            white_bg.paste(fg, (0, 0), fg)
+            final_img = white_bg.convert("RGB")
+            out = BytesIO()
+            final_img.save(out, format="JPEG", quality=88)
+            return out.getvalue(), final_img
+        except Exception:
+            continue
+
+    img = Image.open(BytesIO(raw_bytes)).convert("RGB")
+    return raw_bytes, img
+
 
 
 async def ask_gemini_json(contents):
