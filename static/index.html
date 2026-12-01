@@ -259,20 +259,27 @@
     </nav>
 
     <script>
-        const tg = window.Telegram.WebApp;
+                const tg = window.Telegram.WebApp;
         tg.ready();
         tg.expand();
-        if (tg.requestFullscreen) { try { tg.requestFullscreen(); } catch (e) {} }
+        if (tg.requestFullscreen) {
+            try { tg.requestFullscreen(); } catch (e) {}
+        }
         tg.setHeaderColor('#0A0A0C');
         tg.setBackgroundColor('#0A0A0C');
 
         const userId = tg.initDataUnsafe?.user?.id || 123456789;
         let selectedOccasion = 'casual';
 
-        window.addEventListener('load', () => {
-            loadWardrobe();
-            setTimeout(() => { document.getElementById('splash-screen').classList.add('hidden'); }, 1400);
-        });
+        // Убираем загрузочный экран ровно через 1.2 сек без ожидания внешних шрифтов
+        setTimeout(() => {
+            const splash = document.getElementById('splash-screen');
+            if (splash) splash.classList.add('hidden');
+        }, 1200);
+
+        loadWardrobe();
+
+            
 
         function switchTab(tabId, title, el) {
             if (tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
