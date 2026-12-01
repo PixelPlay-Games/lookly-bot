@@ -285,53 +285,32 @@ async def api_delete_look(request):
     return web.json_response({"status": "ok"})
 
 def run_virtual_tryon(person_bytes, garment_bytes, category_type):
-    person_path = "/tmp/tryon_person.jpg"
-    garment_path = "/tmp/tryon_garment.jpg"
-    with open(person_path, "wb") as f:
-        f.write(person_bytes)
-    with open(garment_path, "wb") as f:
-        f.write(garment_bytes)
-
-    try:
-        client = Client("levihsu/OOTDiffusion")
-        res = client.predict(
-            vton_img=handle_file(person_path),
-            garm_img=handle_file(garment_path),
-            n_samples=1,
-            n_steps=20,
-            image_scale=2.0,
-            seed=-1,
-            api_name="/process_hd"
-        )
-        first = res if isinstance(res, (list, tuple)) else res
-        out_path = first["image"] if isinstance(first, dict) else first
-        with open(out_path, "rb") as f:
-            return base64.b64encode(f.read()).decode("utf-8")
-    except Exception:
-        pass
-
     try:
         p_img = Image.open(BytesIO(person_bytes)).convert("RGB")
         g_img = Image.open(BytesIO(garment_bytes)).convert("RGB")
         sync_client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
         prompt = (
-            "Generate a realistic full-body fashion try-on photograph where the person from the first image "
-            "is wearing the exact clothing item shown in the second image. "
-            "Preserve the person's face, body proportions, pose, skin tone, and background naturally. "
-            "High quality studio fashion photography."
+            "Generate a realistic fashion photo where the person from the first photo "
+            "is wearing the clothing item shown in the second photo. "
+            "Keep the exact face, hair, body shape, pose, and background of the person from the first photo. "
+            "Natural lighting, realistic fabric folds."
         )
-        response = sync_client.models.generate_content(
-            model="gemini-3.5-flash-image",
-            contents=[p_img, g_img, prompt],
-            config=genai_types.GenerateContentConfig(response_modalities=["IMAGE"])
-        )
-        for part in response.candidates.content.parts:
-            if getattr(part, "inline_data", None):
-                return base64.b64encode(part.inline_data.data).decode("utf-8")
+        for img_model in ["gemini-3.5-flash-image", "gemini-2.5-flash-image"]:
+            try:
+                response = sync_client.models.generate_content(
+                    model=img_model,
+                    contents=[p_img, g_img, prompt],
+                    config=genai_types.GenerateContentConfig(response_modalities=["TEXT", "IMAGE"])
+                )
+                for part in response.candidates[0].content.parts:
+                    if getattr(part, "inline_data", None) and part.inline_data.data:
+                        return base64.b64encode(part.inline_data.data).decode("utf-8")
+            except Exception:
+                continue
     except Exception:
         pass
-
     return None
+
 
 
 async def api_try_on(request):
