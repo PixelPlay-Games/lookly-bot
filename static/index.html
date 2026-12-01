@@ -274,12 +274,12 @@
             } catch (e) {}
         }
 
-                function compressImage(file) {
+                        function compressImage(file) {
             return new Promise((resolve) => {
                 const img = new Image();
                 img.onload = () => {
                     const canvas = document.createElement('canvas');
-                    const max = 700;
+                    const max = 650;
                     let w = img.width, h = img.height;
                     if (w > max || h > max) {
                         if (w > h) { h = Math.round(h * max / w); w = max; }
@@ -288,33 +288,33 @@
                     canvas.width = w;
                     canvas.height = h;
                     canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                    canvas.toBlob((blob) => resolve(blob), 'image/jpeg', 0.82);
+                    resolve(canvas.toDataURL('image/jpeg', 0.8));
                 };
                 img.src = URL.createObjectURL(file);
             });
         }
 
         document.getElementById('photo-input').addEventListener('change', async (e) => {
-            const file = e.target.files;
+            const file = e.target.files[0];
             if (!file) return;
             const overlay = document.getElementById('ai-overlay');
             document.getElementById('ai-overlay-text').innerText = 'Оцифровываем вещь...';
             overlay.classList.add('active');
 
             try {
-                const smallBlob = await compressImage(file);
-                const fd = new FormData();
-                fd.append('photo', smallBlob, 'item.jpg');
-                fd.append('user_id', userId);
-
-                const res = await fetch('/api/upload', { method: 'POST', body: fd });
+                const base64Img = await compressImage(file);
+                const res = await fetch('/api/upload', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId, image_base64: base64Img })
+                });
                 const result = await res.json();
                 overlay.classList.remove('active');
                 if (result.error) notify(result.error);
                 else loadWardrobe();
             } catch (err) {
                 overlay.classList.remove('active');
-                notify('Сбой сети: ' + err.message);
+                notify('Ошибка: ' + err.message);
             }
             e.target.value = '';
         });
