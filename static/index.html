@@ -213,6 +213,7 @@
         }
 
                 let userId = 0;
+                if (!userId) userId = Number(new URLSearchParams(window.location.search).get('uid')) || 0;
         if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
             userId = tg.initDataUnsafe.user.id;
         } else if (tg && tg.initData) {
