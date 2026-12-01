@@ -3,468 +3,275 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>LOOKLY — ИИ-Стилист</title>
+    <title>LOOKLY</title>
     <script src="https://telegram.org"></script>
     <link rel="preconnect" href="https://googleapis.com">
     <link rel="preconnect" href="https://gstatic.com" crossorigin>
-    <link href="https://googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #0A0A0C; --surface: #131316; --surface-2: #1B1B20; --podium: #E8E6E1;
-            --border: rgba(255, 255, 255, 0.08); --border-accent: rgba(226, 207, 173, 0.35);
-            --accent: #E2CFAD; --text: #F5F5F7; --muted: #86868B;
-            --font: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+            --bg: #09090B; --surface: #141417; --surface-2: #1E1E22; --card-bg: #F4F4F5;
+            --text: #FAFAFA; --muted: #71717A; --accent: #FFFFFF; --border: rgba(255,255,255,0.07);
+            --spring: cubic-bezier(0.22, 1, 0.36, 1);
         }
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-        body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; padding-bottom: 96px; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
-        #splash-screen { position: fixed; inset: 0; z-index: 9999; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; animation: hideSplash 0.45s ease 0.65s forwards; }
-        @keyframes hideSplash { to { opacity: 0; visibility: hidden; pointer-events: none; } }
-        .splash-monogram { width: 56px; height: 56px; border: 1px solid var(--border-accent); border-radius: 18px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
-        .splash-title { font-size: 24px; font-weight: 700; letter-spacing: 6px; color: var(--text); padding-left: 6px; }
-        .splash-sub { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
-        header { padding: 82px 20px 16px; display: flex; justify-content: space-between; align-items: center; }
-        .brand-kicker { font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
-        h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
-        .tier-chip { font-size: 11px; font-weight: 600; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--border-accent); color: var(--accent); background: rgba(226, 207, 173, 0.08); cursor: pointer; }
-        .tab-content { display: none; padding: 8px 20px 24px; }
-        .tab-content.active { display: block; animation: fadeIn 0.25s ease; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-             .sec-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 12px; font-weight: 600; color: var(--muted); }
-        .hero-card { background: linear-gradient(145deg, #1A1815 0%, #111114 65%, #161411 100%); border: 1px solid var(--border-accent); border-radius: 22px; padding: 18px; margin-bottom: 22px; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45); }
-        .hero-tag { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
-        .hero-title { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 4px; }
-        .hero-sub { font-size: 12px; color: var(--muted); margin-bottom: 16px; line-height: 1.4; }
-        .hero-actions { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; }
-        .btn-hero-main { background: var(--accent); color: #0A0A0C; border: none; border-radius: 14px; padding: 12px 14px; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
-        .btn-hero-sec { background: rgba(255, 255, 255, 0.06); color: var(--text); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
-        .cat-scroll { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 18px; scrollbar-width: none; }
-        .cat-scroll::-webkit-scrollbar { display: none; }
-        .cat-pill { min-width: 88px; padding: 12px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; cursor: pointer; flex-shrink: 0; transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
-        .cat-pill.active { background: linear-gradient(155deg, #242019 0%, #16161A 100%); border-color: var(--accent); color: var(--text); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(226, 207, 173, 0.12); }
-        .cat-en { font-size: 9px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; opacity: 0.65; }
-        .cat-pill.active .cat-en { color: var(--accent); opacity: 1; }
-        .cat-ru { font-size: 12px; font-weight: 600; color: var(--text); }
-        .wardrobe-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-        .item-card { min-width: 0; background: var(--surface); border-radius: 18px; padding: 8px; border: 1px solid var(--border); animation: cardPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
-        @keyframes cardPop { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
-        .btn-hero-main:active, .btn-hero-sec:active, .cat-pill:active, .story-card:active, .btn-primary:active, .vault-btn:active, .item-card:active, .nav-item:active { transform: scale(0.95); }
-
-        .item-podium { width: 100%; aspect-ratio: 3/4; background: var(--podium); border-radius: 12px; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-        .item-podium img { width: 100%; height: 100%; object-fit: contain; padding: 10px; mix-blend-mode: multiply; }
-        .item-badge { position: absolute; bottom: 8px; left: 8px; background: rgba(10, 10, 12, 0.78); backdrop-filter: blur(8px); padding: 4px 8px; border-radius: 8px; font-size: 10px; font-weight: 600; color: var(--text); }
-        .del-btn { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; background: rgba(10, 10, 12, 0.65); border: none; color: #FFF; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-        .item-meta-box { padding: 10px 4px 4px; }
-        .item-title { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; }
-        .item-sub { font-size: 11px; color: var(--muted); }
-        .story-rail { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; }
-        .story-card { border-radius: 18px; padding: 16px; background: var(--surface); border: 1px solid var(--border); cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; min-height: 112px; transition: 0.2s; }
-        .story-card.selected { background: var(--surface-2); border-color: var(--accent); }
-        .story-idx { font-size: 11px; font-weight: 600; color: var(--accent); }
-        .story-title { font-size: 17px; font-weight: 700; color: var(--text); line-height: 1.2; margin: 6px 0 4px; }
-        .story-desc { font-size: 12px; color: var(--muted); line-height: 1.35; }
-        .climate-bar { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; margin-bottom: 16px; }
-        .climate-input { background: transparent; border: none; color: var(--text); font-family: var(--font); font-size: 14px; font-weight: 500; width: 100%; outline: none; }
-        .btn-primary { width: 100%; padding: 16px; border-radius: 16px; border: none; background: var(--accent); color: #0A0A0C; font-family: var(--font); font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
-        .lookbook-spread { margin-top: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 16px; display: none; }
-        .lookbook-spread.visible { display: block; animation: fadeIn 0.3s ease; }
-        .weather-pill { display: none; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--accent); background: rgba(226, 207, 173, 0.1); border-radius: 10px; padding: 6px 12px; margin-bottom: 14px; }
-        .spread-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
-        .spread-piece { background: var(--surface-2); border-radius: 14px; padding: 6px; border: 1px solid var(--border); }
-        .spread-piece:first-child { grid-column: span 2; display: flex; align-items: center; gap: 12px; background: var(--surface-2); padding: 10px; }
-        .spread-piece:first-child img { width: 96px; height: 96px; border-radius: 10px; background: var(--podium); object-fit: contain; padding: 6px; mix-blend-mode: normal; }
-        .spread-piece:first-child .piece-kicker { font-size: 11px; font-weight: 600; color: var(--accent); margin-bottom: 4px; }
-        .spread-piece:first-child .piece-name { font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.25; }
-        .spread-piece:not(:first-child) .piece-img-wrap { background: var(--podium); border-radius: 10px; aspect-ratio: 1/1; display: flex; align-items: center; justify-content: center; }
-        .spread-piece:not(:first-child) img { width: 100%; height: 100%; object-fit: contain; padding: 8px; mix-blend-mode: multiply; }
-        .spread-piece:not(:first-child) .piece-info { padding: 8px 4px 2px; }
-        .spread-piece:not(:first-child) .piece-name { font-size: 12px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .stylist-note { border-top: 1px solid var(--border); padding-top: 14px; margin-bottom: 16px; font-size: 13px; line-height: 1.5; color: #D1D1D6; }
-        .btn-ghost-gold { width: 100%; padding: 14px; border-radius: 14px; border: 1px solid var(--border-accent); background: transparent; color: var(--accent); font-size: 13px; font-weight: 600; cursor: pointer; }
-        .prive-vault { margin-top: 24px; border-radius: 20px; padding: 18px; background: var(--surface); border: 1px solid var(--border); }
-        .vault-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-        .vault-btn { background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 14px; cursor: pointer; }
-        .vault-tag { display: inline-block; font-size: 10px; font-weight: 700; color: #0A0A0C; background: var(--accent); padding: 2px 8px; border-radius: 6px; margin-bottom: 8px; }
-        .saved-look-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 14px; margin-bottom: 12px; position: relative; }
-        .centurion-card { background: linear-gradient(145deg, #1E1B16 0%, #121215 100%); border: 1px solid var(--border-accent); border-radius: 22px; padding: 22px; }
-        .vip-perks { list-style: none; margin: 18px 0 22px; border-top: 1px solid var(--border); padding-top: 18px; }
-        .vip-perks li { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; margin-bottom: 12px; color: #E5E5EA; line-height: 1.4; }
-        nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 82px; background: rgba(10, 10, 12, 0.9); backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; padding-bottom: 16px; z-index: 100; }
-        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 5px; color: var(--muted); font-size: 10px; font-weight: 600; cursor: pointer; width: 25%; }
-        .nav-item.active { color: var(--text); }
-        #ai-overlay { position: fixed; inset: 0; background: rgba(10, 10, 12, 0.9); backdrop-filter: blur(12px); z-index: 5000; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
-        #ai-overlay.active { display: flex; }
+        body { background: var(--bg); color: var(--text); font-family: 'Inter', -apple-system, sans-serif; min-height: 100vh; padding-bottom: 110px; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+        header { padding: 76px 20px 12px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 40; background: rgba(9,9,11,0.82); backdrop-filter: blur(20px); }
+        .logo-wrap { display: flex; align-items: center; gap: 10px; }
+        .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: #FFF; box-shadow: 0 0 12px rgba(255,255,255,0.6); }
+        h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.6px; }
+        .status-pill { font-size: 11px; font-weight: 600; padding: 6px 12px; border-radius: 99px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); cursor: pointer; transition: transform 0.2s var(--spring); }
+        .tab-view { display: none; padding: 8px 16px 24px; }
+        .tab-view.active { display: block; animation: viewIn 0.35s var(--spring); }
+        @keyframes viewIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .filter-bar { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 16px; scrollbar-width: none; }
+        .filter-bar::-webkit-scrollbar { display: none; }
+        .f-chip { padding: 8px 16px; border-radius: 99px; background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: all 0.25s var(--spring); }
+        .f-chip.active { background: #FFF; color: #09090B; font-weight: 600; transform: scale(1.02); }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .p-card { min-width: 0; display: flex; flex-direction: column; gap: 8px; animation: cardIn 0.4s var(--spring) backwards; }
+        @keyframes cardIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        .p-img-box { width: 100%; aspect-ratio: 3/4; background: var(--card-bg); border-radius: 20px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .p-img-box img { width: 100%; height: 100%; object-fit: contain; padding: 14px; transition: transform 0.35s var(--spring); }
+        .p-card:active .p-img-box img { transform: scale(0.94); }
+        .p-del { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; border-radius: 50%; background: rgba(9,9,11,0.55); backdrop-filter: blur(8px); border: none; color: #FFF; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .p-tag { position: absolute; bottom: 10px; left: 10px; background: rgba(9,9,11,0.75); backdrop-filter: blur(8px); color: #FFF; font-size: 10px; font-weight: 600; padding: 4px 9px; border-radius: 8px; }
+        .p-title { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; }
+        .p-sub { font-size: 11px; color: var(--muted); padding: 0 2px; margin-top: -4px; }
+        .fab-add { position: fixed; right: 20px; bottom: 96px; width: 56px; height: 56px; border-radius: 50%; background: #FFF; color: #09090B; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 30px rgba(0,0,0,0.6); z-index: 90; cursor: pointer; transition: transform 0.25s var(--spring); }
+        .fab-add:active { transform: scale(0.9); }
+        .occ-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 18px; }
+        .occ-item { background: var(--surface); border-radius: 18px; padding: 16px; border: 1.5px solid transparent; cursor: pointer; transition: all 0.25s var(--spring); }
+        .occ-item.selected { background: var(--surface-2); border-color: #FFF; }
+        .occ-item:active { transform: scale(0.96); }
+        .input-pill { display: flex; align-items: center; gap: 10px; background: var(--surface); border-radius: 16px; padding: 14px 16px; margin-bottom: 16px; }
+        .input-pill input { background: transparent; border: none; color: #FFF; font-size: 14px; font-weight: 500; width: 100%; outline: none; }
+        .cta-btn { width: 100%; padding: 16px; border-radius: 16px; border: none; background: #FFF; color: #09090B; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.2s var(--spring); }
+        .cta-btn:active { transform: scale(0.97); }
+        .dock { position: fixed; bottom: 20px; left: 16px; right: 16px; height: 64px; background: rgba(24,24,27,0.88); backdrop-filter: blur(24px); border: 1px solid var(--border); border-radius: 32px; display: flex; align-items: center; justify-content: space-around; z-index: 100; padding: 0 8px; box-shadow: 0 20px 40px rgba(0,0,0,0.6); }
+        .dock-btn { flex: 1; height: 48px; border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--muted); font-size: 10px; font-weight: 600; cursor: pointer; transition: all 0.25s var(--spring); }
+        .dock-btn.active { background: rgba(255,255,255,0.1); color: #FFF; }
+        .dock-btn:active { transform: scale(0.92); }
+        #loader { position: fixed; inset: 0; background: rgba(9,9,11,0.88); backdrop-filter: blur(16px); z-index: 999; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+        #loader.show { display: flex; }
+        .spin { width: 32px; height: 32px; border: 2.5px solid rgba(255,255,255,0.15); border-top-color: #FFF; border-radius: 50%; animation: sp 0.7s linear infinite; }
+        @keyframes sp { to { transform: rotate(360deg); } }
     </style>
 </head>
 
-<body>
-    <div id="splash-screen">
-        <div class="splash-monogram">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E2CFAD" stroke-width="1.8"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
-        </div>
-        <div class="splash-title">LOOKLY</div>
-        <div class="splash-sub">Персональный ИИ-стилист</div>
-    </div>
-
-    <div id="ai-overlay">
-        <div class="splash-monogram">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E2CFAD" stroke-width="1.8"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
-        </div>
-        <div id="ai-overlay-text" style="font-size:16px;font-weight:600;margin-bottom:6px;">Подбираем образ...</div>
-        <div style="font-size:12px;color:var(--muted);">Анализируем гардероб и погоду</div>
+   <body>
+    <div id="loader">
+        <div class="spin"></div>
+        <div id="loader-text" style="font-size:14px;font-weight:600;">Анализируем...</div>
     </div>
 
     <header>
-        <div>
-            <div class="brand-kicker">Lookly</div>
-            <h1 id="page-title">Гардероб</h1>
+        <div class="logo-wrap">
+            <div class="logo-dot"></div>
+            <h1 id="nav-title">Гардероб</h1>
         </div>
-        <div class="tier-chip" id="user-tier">FREE</div>
+        <div class="status-pill" id="tier-pill" onclick="openTab('pro')">FREE</div>
     </header>
 
-     <section id="tab-wardrobe" class="tab-content active">
+    <!-- 1. ГАРДЕРОБ -->
+    <main id="view-wardrobe" class="tab-view active">
+        <div class="filter-bar" id="filter-bar">
+            <div class="f-chip active" data-cat="all">Все <span id="cnt-all" style="opacity:0.6;margin-left:3px;"></span></div>
+            <div class="f-chip" data-cat="top">Верх</div>
+            <div class="f-chip" data-cat="bottom">Низ</div>
+            <div class="f-chip" data-cat="outerwear">Верхняя одежда</div>
+            <div class="f-chip" data-cat="shoes">Обувь</div>
+            <div class="f-chip" data-cat="accessories">Аксессуары</div>
+        </div>
+        <div class="grid-2" id="items-grid"></div>
 
-                <div class="hero-card">
-            <div class="hero-tag">CURATED WARDROBE</div>
-            <div class="hero-title">Твой цифровой гардероб</div>
-            <div class="hero-sub">Оцифруй вещи по фото и собирай стильные образы с ИИ-стилистом</div>
-            <div class="hero-actions">
-                <label for="photo-input" class="btn-hero-main">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
-                    <span>Добавить вещь</span>
-                </label>
-                <button class="btn-hero-sec" onclick="document.querySelector('[data-tab=atelier]').click()">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E2CFAD" stroke-width="2"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
-                    <span>Собрать лук</span>
-                </button>
+        <input type="file" id="file-in" accept="image/*" style="display:none">
+        <label for="file-in" class="fab-add" title="Добавить вещь">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+        </label>
+    </main>
+
+    <!-- 2. ИИ-СТИЛИСТ -->
+    <main id="view-stylist" class="tab-view">
+        <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:10px;">КУДА СОБИРАЕМСЯ</div>
+        <div class="occ-grid">
+            <div class="occ-item selected" data-occ="casual">
+                <div style="font-size:15px;font-weight:700;margin-bottom:3px;">На каждый день</div>
+                <div style="font-size:12px;color:var(--muted);">Город и прогулки</div>
+            </div>
+            <div class="occ-item" data-occ="business">
+                <div style="font-size:15px;font-weight:700;margin-bottom:3px;">В офис</div>
+                <div style="font-size:12px;color:var(--muted);">Деловой стиль</div>
+            </div>
+            <div class="occ-item" data-occ="evening">
+                <div style="font-size:15px;font-weight:700;margin-bottom:3px;">На вечер</div>
+                <div style="font-size:12px;color:var(--muted);">Ресторан и выход</div>
+            </div>
+            <div class="occ-item" data-occ="travel">
+                <div style="font-size:15px;font-weight:700;margin-bottom:3px;">В дорогу</div>
+                <div style="font-size:12px;color:var(--muted);">Уют и комфорт</div>
             </div>
         </div>
 
-        <div class="sec-label">
-            <span>CATEGORIES</span>
-            <span id="items-counter" style="color:var(--text);">0 вещей</span>
-        </div>
-        <div class="cat-scroll" id="cat-bar">
-            <div class="cat-pill active" data-cat="all">
-                <div class="cat-en">ALL</div>
-                <div class="cat-ru">Все вещи</div>
-            </div>
-            <div class="cat-pill" data-cat="looks">
-                <div class="cat-en">LOOKBOOK</div>
-                <div class="cat-ru">Образы</div>
-            </div>
-            <div class="cat-pill" data-cat="top">
-                <div class="cat-en">TOPS</div>
-                <div class="cat-ru">Верх</div>
-            </div>
-            <div class="cat-pill" data-cat="bottom">
-                <div class="cat-en">BOTTOMS</div>
-                <div class="cat-ru">Низ</div>
-            </div>
-            <div class="cat-pill" data-cat="outerwear">
-                <div class="cat-en">OUTERWEAR</div>
-                <div class="cat-ru">Верхняя</div>
-            </div>
-            <div class="cat-pill" data-cat="shoes">
-                <div class="cat-en">SHOES</div>
-                <div class="cat-ru">Обувь</div>
-            </div>
-            <div class="cat-pill" data-cat="accessories">
-                <div class="cat-en">DETAILS</div>
-                <div class="cat-ru">Аксессуары</div>
-            </div>
+        <div class="input-pill">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#71717A" stroke-width="2"><path d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10z"/><circle cx="12" cy="11" r="2.5"/></svg>
+            <input type="text" id="city-in" value="Москва" placeholder="Ваш город для учёта погоды">
         </div>
 
-        <div class="wardrobe-grid" id="wardrobe-grid"></div>
-        <div id="saved-looks-list" style="display:none"></div>
-    </section>
-
-        <section id="tab-atelier" class="tab-content">
-        <div class="sec-label"><span>Повод</span></div>
-        <div class="story-rail">
-            <div class="story-card selected" data-occ="casual">
-                <div class="story-idx">01</div>
-                <div>
-                    <div class="story-title">На каждый день</div>
-                    <div class="story-desc">Прогулка и город</div>
-                </div>
-            </div>
-            <div class="story-card" data-occ="business">
-                <div class="story-idx">02</div>
-                <div>
-                    <div class="story-title">В офис</div>
-                    <div class="story-desc">Деловые встречи</div>
-                </div>
-            </div>
-            <div class="story-card" data-occ="evening">
-                <div class="story-idx">03</div>
-                <div>
-                    <div class="story-title">На вечер</div>
-                    <div class="story-desc">Ресторан и выход</div>
-                </div>
-            </div>
-            <div class="story-card" data-occ="travel">
-                <div class="story-idx">04</div>
-                <div>
-                    <div class="story-title">В дорогу</div>
-                    <div class="story-desc">Комфорт в поездке</div>
-                </div>
-            </div>
-        </div>
-
-        <div class="sec-label"><span>Город и погода</span></div>
-        <div class="climate-bar">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E2CFAD" stroke-width="1.8"><path d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10z"/><circle cx="12" cy="11" r="2.5"/></svg>
-            <input type="text" id="city-input" class="climate-input" value="Москва" placeholder="Введите ваш город">
-        </div>
-
-        <button class="btn-primary" id="btn-generate">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
+        <button class="cta-btn" id="gen-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
             <span>Собрать образ</span>
         </button>
 
-        <div class="lookbook-spread" id="look-result">
-            <div class="weather-pill" id="look-weather">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
-                <span id="look-weather-text"></span>
-            </div>
-            <div class="spread-grid" id="look-items"></div>
-            <div class="stylist-note">
-                <div class="brand-kicker" style="margin-bottom:6px;">Совет стилиста</div>
-                <div id="look-comment" style="font-size:13px;line-height:1.5;color:#E5E5EA;"></div>
-            </div>
-            <button class="btn-ghost-gold" id="btn-save-look">Сохранить в лукбук</button>
-        </div>
-        <div class="prive-vault">
-            <div class="sec-label" style="margin-bottom:4px;">
-                <span style="color:var(--text);">Разбор гардероба</span>
-                <span style="color:var(--accent);">PRIVÉ</span>
-            </div>
-            <div style="font-size:12px;color:var(--muted);">Умный анализ ваших вещей от ИИ-стилиста</div>
-            <div class="vault-cards">
-                <div class="vault-btn" id="btn-audit-buy">
-                    <div class="vault-tag">PRO</div>
-                    <div style="font-size:14px;font-weight:700;margin-bottom:4px;">Что докупить</div>
-                    <div style="font-size:11px;color:var(--muted);line-height:1.35;">Список вещей для базы</div>
-                </div>
-                <div class="vault-btn" id="btn-audit-capsule">
-                    <div class="vault-tag">PRO</div>
-                    <div style="font-size:14px;font-weight:700;margin-bottom:4px;">Капсула на 5 дней</div>
-                    <div style="font-size:11px;color:var(--muted);line-height:1.35;">Образы на всю неделю</div>
-                </div>
-            </div>
-            <div class="lookbook-spread" id="audit-result" style="margin-top:14px;">
-                <div id="audit-title" style="font-size:15px;font-weight:700;color:var(--accent);margin-bottom:6px;"></div>
-                <div id="audit-text" style="font-size:13px;line-height:1.5;color:#E5E5EA;white-space:pre-line;"></div>
-            </div>
+        <div id="res-box" style="display:none;margin-top:20px;background:var(--surface);border-radius:22px;padding:16px;">
+            <div id="res-weather" style="display:none;font-size:12px;font-weight:600;color:#A1A1AA;margin-bottom:12px;"></div>
+            <div class="grid-2" id="res-grid" style="margin-bottom:14px;"></div>
+            <div id="res-advice" style="font-size:13px;line-height:1.5;color:#E4E4E7;padding-top:12px;border-top:1px solid var(--border);margin-bottom:14px;"></div>
+            <button class="cta-btn" id="save-btn" style="background:var(--surface-2);color:#FFF;">Сохранить в лукбук</button>
         </div>
 
-    </section>
-        <section id="tab-pro" class="tab-content">
-        <div class="centurion-card">
-            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;">
+        <div style="margin-top:24px;background:var(--surface);border-radius:22px;padding:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <span style="font-size:14px;font-weight:700;">Анализ гардероба</span>
+                <span style="font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;background:#FFF;color:#09090B;">PRO</span>
+            </div>
+            <div class="occ-grid" style="margin-bottom:0;">
+                <div class="occ-item" id="audit-buy-btn" style="background:var(--surface-2);padding:14px;">
+                    <div style="font-size:13px;font-weight:700;margin-bottom:2px;">Что докупить</div>
+                    <div style="font-size:11px;color:var(--muted);">Базовые вещи</div>
+                </div>
+                <div class="occ-item" id="audit-cap-btn" style="background:var(--surface-2);padding:14px;">
+                    <div style="font-size:13px;font-weight:700;margin-bottom:2px;">Капсула 5 дней</div>
+                    <div style="font-size:11px;color:var(--muted);">На всю неделю</div>
+                </div>
+            </div>
+            <div id="audit-box" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
+                <div id="audit-h" style="font-size:14px;font-weight:700;margin-bottom:6px;"></div>
+                <div id="audit-p" style="font-size:13px;line-height:1.5;color:#D4D4D8;white-space:pre-line;"></div>
+            </div>
+        </div>
+    </main>
+
+      <!-- 3. ЛУКБУК -->
+    <main id="view-looks" class="tab-view">
+        <div id="looks-container"></div>
+    </main>
+
+    <!-- 4. КЛУБНАЯ КАРТА PRIVÉ -->
+    <main id="view-pro" class="tab-view">
+        <div style="background:linear-gradient(145deg, #1F1F24 0%, #111114 100%);border:1px solid var(--border);border-radius:24px;padding:22px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
                 <div>
-                    <div class="brand-kicker" style="color:var(--accent);">Клубная карта</div>
-                    <div style="font-size:24px;font-weight:700;letter-spacing:-0.4px;">LOOKLY Privé</div>
+                    <div style="font-size:10px;font-weight:700;letter-spacing:2px;color:var(--muted);">MEMBERSHIP</div>
+                    <div style="font-size:24px;font-weight:700;letter-spacing:-0.5px;">LOOKLY Privé</div>
                 </div>
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E2CFAD" stroke-width="1.8"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="1.8"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
             </div>
-            <div style="font-size:13px;color:var(--muted);line-height:1.45;">Полный доступ ко всем возможностям ИИ-стилиста без ограничений по времени.</div>
-
-            <ul class="vip-perks">
-                <li>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E2CFAD" stroke-width="2" style="flex-shrink:0;margin-top:2px;"><path d="M20 6L9 17l-5-5"/></svg>
-                    <span><strong>Безлимитный гардероб</strong> — загружайте любое количество вещей и образов</span>
-                </li>
-                <li>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E2CFAD" stroke-width="2" style="flex-shrink:0;margin-top:2px;"><path d="M20 6L9 17l-5-5"/></svg>
-                    <span><strong>Умный шопинг-аудит</strong> — персональный список вещей, которых не хватает в базе</span>
-                </li>
-                <li>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E2CFAD" stroke-width="2" style="flex-shrink:0;margin-top:2px;"><path d="M20 6L9 17l-5-5"/></svg>
-                    <span><strong>Капсула на 5 дней</strong> — готовые сочетания на всю рабочую неделю или в поездку</span>
-                </li>
-                <li>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E2CFAD" stroke-width="2" style="flex-shrink:0;margin-top:2px;"><path d="M20 6L9 17l-5-5"/></svg>
-                    <span><strong>Подбор аксессуаров</strong> — рекомендации по часам, сумкам и украшениям под каждый образ</span>
-                </li>
-            </ul>
-
-            <button class="btn-primary" id="btn-buy-pro">Активировать навсегда • 150 ★</button>
+            <div style="font-size:13px;color:var(--muted);line-height:1.45;margin-bottom:18px;">Полный доступ ко всем инструментам ИИ-стилиста навсегда.</div>
+            <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:22px;font-size:13px;color:#E4E4E7;">
+                <div>✓ Безлимитное хранение вещей и образов</div>
+                <div>✓ Умный шопинг-аудит «Что докупить»</div>
+                <div>✓ Готовая капсула на 5 дней</div>
+                <div>✓ Подбор часов, сумок и украшений</div>
+            </div>
+            <button class="cta-btn" id="pro-buy-btn">Активировать • 150 ★</button>
         </div>
-    </section>
+    </main>
 
-    <nav class="bottom-nav">
-        <div class="nav-item active" data-tab="wardrobe">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+    <!-- ПЛАВАЮЩИЙ ДОК-БАР -->
+    <nav class="dock">
+        <div class="dock-btn active" data-view="wardrobe">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
             <span>Гардероб</span>
         </div>
-        <div class="nav-item" data-tab="atelier">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
+        <div class="dock-btn" data-view="stylist">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
             <span>Стилист</span>
         </div>
-        <div class="nav-item" data-tab="pro">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>
+        <div class="dock-btn" data-view="looks">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>Лукбук</span>
+        </div>
+        <div class="dock-btn" data-view="pro">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>
             <span>Privé</span>
         </div>
     </nav>
-
-    <script>
-        const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+       
+     <script>
+        const tg = window.Telegram?.WebApp || null;
         if (tg) {
-            tg.ready();
-            tg.expand();
-            try { if (tg.requestFullscreen) tg.requestFullscreen(); } catch (e) {}
-            try { tg.setHeaderColor('#08080A'); tg.setBackgroundColor('#08080A'); } catch (e) {}
+            tg.ready(); tg.expand();
+            try { tg.requestFullscreen?.(); } catch (e) {}
+            try { tg.setHeaderColor('#09090B'); tg.setBackgroundColor('#09090B'); } catch (e) {}
         }
+        const haptic = (s = 'light') => { try { tg?.HapticFeedback?.impactOccurred(s); } catch (e) {} };
+        const notify = (m) => tg?.showAlert ? tg.showAlert(m) : alert(m);
 
         let userId = Number(new URLSearchParams(window.location.search).get('uid')) || 0;
-        if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
-            userId = tg.initDataUnsafe.user.id;
-        } else if (tg && tg.initData) {
-            try {
-                const params = new URLSearchParams(tg.initData);
-                const u = JSON.parse(params.get('user') || '{}');
-                if (u.id) userId = u.id;
-            } catch (e) {}
+        if (tg?.initDataUnsafe?.user?.id) userId = tg.initDataUnsafe.user.id;
+        else if (tg?.initData) {
+            try { userId = JSON.parse(new URLSearchParams(tg.initData).get('user') || '{}').id || 0; } catch (e) {}
         }
-        if (userId) {
-            localStorage.setItem('lookly_uid', userId);
-        
-        } else {
-            userId = Number(localStorage.getItem('lookly_uid')) || 0;
-        }
+        if (userId) localStorage.setItem('lookly_uid', userId);
+        else userId = Number(localStorage.getItem('lookly_uid')) || 0;
 
-        let selectedOccasion = 'casual';
-        let selectedCategory = 'all';
-        let allWardrobeItems = [];
-        let currentGeneratedLook = null;
-
+        let occ = 'casual', cat = 'all', items = [], curLook = null;
         const savedCity = localStorage.getItem('lookly_city');
-        if (savedCity) document.getElementById('city-input').value = savedCity;
+        if (savedCity) document.getElementById('city-in').value = savedCity;
 
-        function notify(msg) {
-            if (tg && tg.showAlert) tg.showAlert(msg);
-            else alert(msg);
+        const titles = { wardrobe: 'Гардероб', stylist: 'Стилист', looks: 'Лукбук', pro: 'Privé' };
+        function openTab(name) {
+            haptic('light');
+            document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('view-' + name).classList.add('active');
+            document.querySelector(`[data-view="${name}"]`).classList.add('active');
+            document.getElementById('nav-title').innerText = titles[name] || 'LOOKLY';
+            if (name === 'looks') loadLooks();
         }
+        document.querySelectorAll('.dock-btn').forEach(b => b.addEventListener('click', () => openTab(b.dataset.view)));
 
-        document.querySelectorAll('.nav-item').forEach(item => {
-            item.addEventListener('click', () => {
-                document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-                document.getElementById('tab-' + item.dataset.tab).classList.add('active');
-                item.classList.add('active');
-                const titles = { wardrobe: 'Гардероб', atelier: 'Стилист', pro: 'Privé' };
-document.getElementById('page-title').innerText = titles[item.dataset.tab] || 'Lookly';
+        document.querySelectorAll('.f-chip').forEach(c => c.addEventListener('click', () => {
+            haptic('light');
+            document.querySelectorAll('.f-chip').forEach(x => x.classList.remove('active'));
+            c.classList.add('active');
+            cat = c.dataset.cat;
+            renderItems();
+        }));
 
-            });
-        });
-
-        document.querySelectorAll('.cat-pill').forEach(pill => {
-            pill.addEventListener('click', () => {
-                document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
-                pill.classList.add('active');
-                selectedCategory = pill.dataset.cat;
-                renderWardrobe();
-            });
-        });
-
-        document.querySelectorAll('.story-card').forEach(card => {
-            card.addEventListener('click', () => {
-                document.querySelectorAll('.story-card').forEach(c => c.classList.remove('selected'));
-                card.classList.add('selected');
-                selectedOccasion = card.dataset.occ;
-            });
-        });
-
-        async function deleteWardrobeItem(itemId, e) {
-            e.stopPropagation();
-            if (!confirm('Удалить эту вещь из гардероба?')) return;
-            try {
-                await fetch('/api/delete_item', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: userId, item_id: itemId })
-                });
-                allWardrobeItems = allWardrobeItems.filter(i => i.id !== itemId);
-                renderWardrobe();
-            } catch (err) {
-                notify('Не удалось удалить вещь');
-            }
-        }
-        function buildSpreadHtml(items) {
-            let html = '';
-            (items || []).forEach((it, idx) => {
-                if (idx === 0) {
-                    html += '<div class="spread-piece"><img src="/api/photo/' + it.file_id + '">' +
-                        '<div class="piece-info"><div class="piece-kicker">Key Piece</div><div class="piece-name">' + it.description + '</div></div></div>';
-                } else {
-                    html += '<div class="spread-piece"><div class="piece-img-wrap"><img src="/api/photo/' + it.file_id + '"></div>' +
-                        '<div class="piece-info"><div class="piece-name">' + it.description + '</div></div></div>';
-                }
-            });
-            return html;
-        }
-
-        async function loadSavedLooks() {
-            const container = document.getElementById('saved-looks-list');
-            container.innerHTML = '<div style="color:var(--muted); font-size:12px;">Загружаем лукбук...</div>';
-            try {
-                const res = await fetch('/api/looks?user_id=' + userId);
-                const data = await res.json();
-                const looks = data.looks || [];
-                document.getElementById('items-counter').innerText = looks.length + ' образов';
-                container.innerHTML = '';
-                if (!looks.length) {
-                    container.innerHTML = '<div style="color:var(--muted); font-size:13px; text-align:center; padding:32px;">Ваш лукбук пока пуст. Соберите первый образ во вкладке «Стилист».</div>';
-                    return;
-                }
-                looks.forEach(lk => {
-                    container.innerHTML += '<div class="saved-look-card">' +
-                        '<button class="del-btn" onclick="deleteSavedLook(' + lk.id + ')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' +
-                        '<div class="brand-kicker" style="margin-bottom:12px;">' + (lk.occasion || 'Editorial Look') + '</div>' +
-                        '<div class="spread-grid">' + buildSpreadHtml(lk.items) + '</div>' +
-                        '<div style="font-size:12px; line-height:1.6; color:#DEDCD6;">' + lk.advice + '</div></div>';
-                });
-            } catch (e) {
-                container.innerHTML = '';
-            }
-        }
-        async function deleteSavedLook(lookId) {
-            if (!confirm('Удалить образ из лукбука?')) return;
-            await fetch('/api/delete_look', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ user_id: userId, look_id: lookId })
-            });
-            loadSavedLooks();
-        }
-
-                function renderWardrobe() {
-            const list = document.getElementById('wardrobe-grid');
-            const looksContainer = document.getElementById('saved-looks-list');
-            if (selectedCategory === 'looks') {
-                list.style.display = 'none';
-                looksContainer.style.display = 'block';
-                loadSavedLooks();
+        document.querySelectorAll('.occ-item[data-occ]').forEach(c => c.addEventListener('click', () => {
+            haptic('light');
+            document.querySelectorAll('.occ-item[data-occ]').forEach(x => x.classList.remove('selected'));
+            c.classList.add('selected');
+            occ = c.dataset.occ;
+        }));
+        function renderItems() {
+            const grid = document.getElementById('items-grid');
+            const list = cat === 'all' ? items : items.filter(i => i.category === cat);
+            document.getElementById('cnt-all').innerText = items.length ? `(${items.length})` : '';
+            if (!list.length) {
+                grid.innerHTML = '<div style="grid-column:span 2;text-align:center;color:var(--muted);font-size:13px;padding:48px 16px;">Здесь пока пусто. Нажмите «+» внизу, чтобы добавить первую вещь.</div>';
                 return;
             }
-            list.style.display = 'grid';
-            looksContainer.style.display = 'none';
+            grid.innerHTML = list.map((it, idx) => `
+                <div class="p-card" style="animation-delay:${idx * 0.04}s">
+                    <div class="p-img-box">
+                        <span class="p-tag">${it.style || 'Base'}</span>
+                        <button class="p-del" onclick="delItem(${it.id}, event)">✕</button>
+                        <img src="/api/photo/${it.file_id}" loading="lazy">
+                    </div>
+                    <div class="p-title">${it.description}</div>
+                    <div class="p-sub">${it.color} • ${it.season}</div>
+                </div>`).join('');
+        }
 
-            const filtered = selectedCategory === 'all'
-                ? allWardrobeItems
-                : allWardrobeItems.filter(i => i.category === selectedCategory);
-
-            document.getElementById('items-counter').innerText = filtered.length + ' вещей';
-            list.innerHTML = '';
-            filtered.forEach(item => {
-                list.innerHTML += '<div class="item-card">' +
-                    '<div class="item-podium"><span class="item-badge">' + (item.style || 'Base') + '</span>' +
-                    '<button class="del-btn" onclick="deleteWardrobeItem(' + item.id + ', event)"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' +
-                    '<img src="/api/photo/' + item.file_id + '" loading="lazy"></div>' +
-                    '<div class="item-meta-box"><div class="item-title">' + item.description + '</div>' +
-                    '<div class="item-sub">' + item.color + ' • ' + item.season + '</div></div></div>';
-            });
+        async function delItem(id, e) {
+            e.stopPropagation(); haptic('medium');
+            if (!confirm('Удалить вещь из гардероба?')) return;
+            await fetch('/api/delete_item', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId, item_id: id }) });
+            items = items.filter(i => i.id !== id);
+            renderItems();
         }
 
         async function loadWardrobe() {
@@ -472,167 +279,122 @@ document.getElementById('page-title').innerText = titles[item.dataset.tab] || 'L
                 const res = await fetch('/api/wardrobe?user_id=' + userId);
                 const data = await res.json();
                 if (data.is_pro) {
-                    document.getElementById('user-tier').innerText = 'PRIVÉ PRO';
-                    const btn = document.getElementById('btn-buy-pro');
-                    if (btn) { btn.innerText = 'Клубная карта активна'; btn.disabled = true; }
+                    document.getElementById('tier-pill').innerText = 'PRIVÉ PRO';
+                    const b = document.getElementById('pro-buy-btn');
+                    if (b) { b.innerText = 'Клубная карта активна'; b.disabled = true; }
                 }
-                allWardrobeItems = data.items || [];
-                renderWardrobe();
+                items = data.items || [];
+                renderItems();
             } catch (e) {}
         }
 
-        function compressImage(file) {
-            return new Promise((resolve) => {
-                const img = new Image();
-                img.onload = () => {
-                    const canvas = document.createElement('canvas');
-                    const max = 650;
-                    let w = img.width, h = img.height;
-                    if (w > max || h > max) {
-                        if (w > h) { h = Math.round(h * max / w); w = max; }
-                        else { w = Math.round(w * max / h); h = max; }
-                    }
-                    canvas.width = w; canvas.height = h;
-                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                    resolve(canvas.toDataURL('image/jpeg', 0.8));
-                };
-                img.src = URL.createObjectURL(file);
-            });
-        }
-
-        document.getElementById('photo-input').addEventListener('change', async (e) => {
+        document.getElementById('file-in').addEventListener('change', async (e) => {
             const file = e.target.files[0];
             if (!file) return;
-            const overlay = document.getElementById('ai-overlay');
-            document.getElementById('ai-overlay-text').innerText = 'Оцифровываем предмет...';
-            overlay.classList.add('active');
+            const ld = document.getElementById('loader');
+            document.getElementById('loader-text').innerText = 'Оцифровываем вещь...';
+            ld.classList.add('show');
             try {
-                const base64Img = await compressImage(file);
-                const res = await fetch('/api/upload', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: userId, image_base64: base64Img })
+                const b64 = await new Promise(r => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const c = document.createElement('canvas'), max = 650;
+                        let w = img.width, h = img.height;
+                        if (w > max || h > max) { if (w > h) { h = Math.round(h * max / w); w = max; } else { w = Math.round(w * max / h); h = max; } }
+                        c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+                        r(c.toDataURL('image/jpeg', 0.8));
+                    };
+                    img.src = URL.createObjectURL(file);
                 });
-                const result = await res.json();
-                overlay.classList.remove('active');
-                if (result.error) notify(result.error);
-                else loadWardrobe();
-            } catch (err) {
-                overlay.classList.remove('active');
-                notify('Ошибка: ' + err.message);
-            }
+                const res = await fetch('/api/upload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId, image_base64: b64 }) });
+                const d = await res.json();
+                ld.classList.remove('show');
+                if (d.error) notify(d.error); else { haptic('medium'); loadWardrobe(); }
+            } catch (err) { ld.classList.remove('show'); notify('Ошибка загрузки'); }
             e.target.value = '';
         });
-        function haptic(style = 'light') {
-            try { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred(style); } catch (e) {}
-        }
-
-        document.getElementById('btn-generate').addEventListener('click', async () => {
+        document.getElementById('gen-btn').addEventListener('click', async () => {
             haptic('medium');
-            const cityVal = document.getElementById('city-input').value.trim();
-            if (cityVal) localStorage.setItem('lookly_city', cityVal);
-
-            const overlay = document.getElementById('ai-overlay');
-            document.getElementById('ai-overlay-text').innerText = 'Стилист собирает лук...';
-            overlay.classList.add('active');
+            const city = document.getElementById('city-in').value.trim();
+            if (city) localStorage.setItem('lookly_city', city);
+            const ld = document.getElementById('loader');
+            document.getElementById('loader-text').innerText = 'Подбираем образ...';
+            ld.classList.add('show');
             try {
-                const res = await fetch('/api/generate_look', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: userId, occasion: selectedOccasion, city: cityVal })
-                });
-                const data = await res.json();
-                overlay.classList.remove('active');
-                if (data.error) { notify(data.error); return; }
-
-                const wBadge = document.getElementById('look-weather');
-                if (data.weather) {
-                    document.getElementById('look-weather-text').innerText = data.weather;
-                    wBadge.style.display = 'inline-flex';
-                } else {
-                    wBadge.style.display = 'none';
-                }
-
-                document.getElementById('look-items').innerHTML = buildSpreadHtml(data.items);
-                document.getElementById('look-comment').innerText = data.advice;
-
-                currentGeneratedLook = { occasion: selectedOccasion, advice: data.advice, items: data.items };
-                document.getElementById('look-result').classList.add('visible');
-            } catch (e) {
-                overlay.classList.remove('active');
-                notify('Ошибка генерации');
-            }
+                const res = await fetch('/api/generate_look', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId, occasion: occ, city }) });
+                const d = await res.json();
+                ld.classList.remove('show');
+                if (d.error) return notify(d.error);
+                const wb = document.getElementById('res-weather');
+                if (d.weather) { wb.innerText = '🌤 ' + d.weather; wb.style.display = 'block'; } else wb.style.display = 'none';
+                document.getElementById('res-grid').innerHTML = (d.items || []).map(it => `
+                    <div class="p-card"><div class="p-img-box" style="aspect-ratio:1/1;"><img src="/api/photo/${it.file_id}"></div>
+                    <div class="p-title">${it.description}</div></div>`).join('');
+                document.getElementById('res-advice').innerText = d.advice;
+                curLook = { occasion: occ, advice: d.advice, items: d.items };
+                document.getElementById('res-box').style.display = 'block';
+            } catch (e) { ld.classList.remove('show'); notify('Ошибка генерации'); }
         });
 
-        document.getElementById('btn-save-look').addEventListener('click', async () => {
-            haptic('light');
-            if (!currentGeneratedLook) return;
-            try {
-                const res = await fetch('/api/save_look', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        user_id: userId,
-                        occasion: currentGeneratedLook.occasion,
-                        advice: currentGeneratedLook.advice,
-                        items: currentGeneratedLook.items
-                    })
-                });
-                const data = await res.json();
-                if (data.status === 'ok') notify('Образ сохранён в Лукбук');
-                else notify(data.error || 'Не удалось сохранить');
-            } catch (e) { notify('Ошибка сети'); }
+        document.getElementById('save-btn').addEventListener('click', async () => {
+            if (!curLook) return; haptic('light');
+            const res = await fetch('/api/save_look', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId, ...curLook }) });
+            const d = await res.json();
+            notify(d.status === 'ok' ? 'Сохранено в Лукбук' : (d.error || 'Ошибка'));
         });
 
-        async function runProAudit(mode) {
-            haptic('medium');
-            const overlay = document.getElementById('ai-overlay');
-            document.getElementById('ai-overlay-text').innerText = mode === 'capsule' ? 'Собираем капсулу на 5 дней...' : 'Проводим аудит гардероба...';
-            overlay.classList.add('active');
+        async function loadLooks() {
+            const box = document.getElementById('looks-container');
+            box.innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;padding:32px;">Загрузка...</div>';
             try {
-                const res = await fetch('/api/wardrobe_audit', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: userId, mode: mode })
-                });
-                const data = await res.json();
-                overlay.classList.remove('active');
-                if (data.error === 'PRO_REQUIRED') {
-                    notify('Доступно по клубной карте LOOKLY Privé (150 Stars).');
-                    document.querySelector('[data-tab="pro"]').click();
-                    return;
-                }
-                if (data.error) { notify(data.error); return; }
-                document.getElementById('audit-title').innerText = data.title;
-                document.getElementById('audit-text').innerText = data.report;
-                document.getElementById('audit-result').classList.add('visible');
-            } catch (e) {
-                overlay.classList.remove('active');
-                notify('Ошибка соединения');
-            }
+                const res = await fetch('/api/looks?user_id=' + userId);
+                const d = await res.json();
+                const list = d.looks || [];
+                if (!list.length) { box.innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;padding:48px 16px;">Ваш лукбук пока пуст. Соберите первый образ во вкладке «Стилист».</div>'; return; }
+                box.innerHTML = list.map(lk => `
+                    <div style="background:var(--surface);border-radius:22px;padding:16px;margin-bottom:14px;position:relative;">
+                        <button class="p-del" style="top:14px;right:14px;" onclick="delLook(${lk.id})">✕</button>
+                        <div style="font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;">${lk.occasion || 'LOOK'}</div>
+                        <div class="grid-2" style="margin-bottom:12px;">${(lk.items || []).map(it => `<div class="p-card"><div class="p-img-box" style="aspect-ratio:1/1;"><img src="/api/photo/${it.file_id}"></div><div class="p-title">${it.description}</div></div>`).join('')}</div>
+                        <div style="font-size:13px;line-height:1.5;color:#D4D4D8;">${lk.advice}</div>
+                    </div>`).join('');
+            } catch (e) { box.innerHTML = ''; }
         }
 
-        document.getElementById('btn-audit-buy').addEventListener('click', () => runProAudit('audit'));
-        document.getElementById('btn-audit-capsule').addEventListener('click', () => runProAudit('capsule'));
+        async function delLook(id) {
+            if (!confirm('Удалить образ из лукбука?')) return;
+            await fetch('/api/delete_look', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId, look_id: id }) });
+            loadLooks();
+        }
 
-        document.getElementById('btn-buy-pro').addEventListener('click', async () => {
+        async function runAudit(mode) {
             haptic('medium');
+            const ld = document.getElementById('loader');
+            document.getElementById('loader-text').innerText = mode === 'capsule' ? 'Собираем капсулу...' : 'Анализируем гардероб...';
+            ld.classList.add('show');
             try {
-                const res = await fetch('/api/create_invoice', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ user_id: userId })
-                });
-                const data = await res.json();
-                if (data.invoice_link && tg && tg.openInvoice) {
-                    tg.openInvoice(data.invoice_link, (status) => {
-                        if (status === 'paid') loadWardrobe();
-                    });
-                }
-            } catch (e) { notify('Ошибка оплаты'); }
+                const res = await fetch('/api/wardrobe_audit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId, mode }) });
+                const d = await res.json();
+                ld.classList.remove('show');
+                if (d.error === 'PRO_REQUIRED') { notify('Доступно с картой LOOKLY Privé'); return openTab('pro'); }
+                if (d.error) return notify(d.error);
+                document.getElementById('audit-h').innerText = d.title;
+                document.getElementById('audit-p').innerText = d.report;
+                document.getElementById('audit-box').style.display = 'block';
+            } catch (e) { ld.classList.remove('show'); notify('Ошибка сети'); }
+        }
+        document.getElementById('audit-buy-btn').addEventListener('click', () => runAudit('audit'));
+        document.getElementById('audit-cap-btn').addEventListener('click', () => runAudit('capsule'));
+
+        document.getElementById('pro-buy-btn').addEventListener('click', async () => {
+            haptic('medium');
+            const res = await fetch('/api/create_invoice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId }) });
+            const d = await res.json();
+            if (d.invoice_link && tg?.openInvoice) tg.openInvoice(d.invoice_link, s => { if (s === 'paid') loadWardrobe(); });
         });
 
         loadWardrobe();
     </script>
 </body>
 </html>
+
