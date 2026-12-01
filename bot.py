@@ -225,3 +225,118 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+    async def api_upload(request):
+    reader = await request.multipart()
+    user_id = 0
+    photo_data = None
+
+    while True:
+        part = await reader.next()
+        if part is None:
+            break
+        if part.name == "user_id":
+            user_id = int(await part.text())
+        elif part.name == "photo":
+            photo_data = await part.read()
+
+    if not photo_data or not user_id:
+        return web.json_response({"error": "Файл не получен"}, status=400)
+
+    user = db.get_or_create_user(user_id)
+    if not user.get("is_pro") and db.get_user_items_count(user_id) >= FREE_ITEMS_LIMIT:
+        return web.json_response({"error": f"Лимит бесплатного тарифа ({FREE_ITEMS_LIMIT} вещей). Активируйте Privé PRO."})
+
+    try:
+        img = Image.open(BytesIO(photo_data))
+        img.thumbnail((800, 800))
+
+        buf = BytesIO()
+        img.convert("RGB").save(buf, format="JPEG", quality=85)
+        buf.seek(0)
+        sent_msg = await bot.send_photo(
+            chat_id=user_id,
+            photo=types.BufferedInputFile(buf.read(), filename="item.jpg"),
+            disable_notification=True
+        )
+        file_id = sent_msg.photo[-1].file_id
+        try:
+            await bot.delete_message(chat_id=user_id, message_id=sent_msg.message_id)
+        except Exception:
+            pass
+
+        prompt = (
+            "Ты люксовый фэшн-стилист. Проанализируй вещь на фото и верни ТОЛЬКО валидный JSON:\n"
+            '{"category": "top | bottom | outerwear | shoes | accessory", '
+            '"color": "цвет на русском с большой буквы", '
+            '"style": "стиль на русском (Кэжуал, Офис, Вечерний, Спорт)", '
+            '"season": "сезон на русском", '
+            '"description": "элегантное название вещи из 2-3 слов на русском"}'
+        )
+        item_data = await ask_gemini_json([img, prompt])
+        db.add_item(user_id, file_id, item_data)
+        return web.json_response({"status": "ok", "item": item_data})
+    except Exception:
+        return web.json_response({"error": "ИИ сейчас перегружен. Попробуйте загрузить фото еще раз."})
+
+async def api_generate_look(request):
+    data = await request.json()
+    user_id = int(data.get("user_id", 0))
+    occasion = data.get("occasion", "casual")
+
+    items = db.get_user_wardrobe(user_id)
+    if len(items) < 2:
+        return web.json_response({"error": "Добавьте в гардероб хотя бы 2–3 вещи для создания образа."})
+
+    if not db.check_and_increment_gen_limit(user_id, FREE_GENS_PER_DAY):
+        return web.json_response({"error": f"Дневной лимит ({FREE_GENS_PER_DAY} образа) исчерпан. Откройте Privé PRO."})
+
+    wardrobe_text = "\n".join([f"ID:{i['id']} | {i['category']} | {i['description']} ({i['color']}, {i['style']})" for i in items])
+    prompt = (
+        f"Гардероб клиента:\n{wardrobe_text}\n\n"
+        f"Собери безупречный образ под повод: {occasion}. "
+        "Верни ТОЛЬКО валидный JSON:\n"
+        '{"selected_ids": [список числовых ID], '
+        '"advice": "лаконичный совет персонального стилиста на русском, как носить этот комплект"}'
+    )
+
+    try:
+        result = await ask_gemini_json(prompt)
+        selected_ids = result.get("selected_ids", [])
+        selected_items = [i for i in items if i["id"] in selected_ids]
+        return web.json_response({"items": selected_items, "advice": result.get("advice", "")})
+    except Exception:
+        return web.json_response({"error": "Стилист сейчас занят. Нажмите кнопку еще раз."})
+
+async def api_create_invoice(request):
+    link = await bot.create_invoice_link(
+        title="LOOKLY PRIVÉ",
+        description="Пожизненный доступ без ограничений к ИИ-стилисту и архиву гардероба",
+        payload="pro_forever",
+        currency="XTR",
+        prices=[LabeledPrice(label="LOOKLY PRIVÉ", amount=150)]
+    )
+    return web.json_response({"invoice_link": link})
+
+async def start_web_server():
+    app = web.Application(client_max_size=15 * 1024 * 1024)
+    app.router.add_get("/", serve_index)
+    app.router.add_get("/api/wardrobe", api_wardrobe)
+    app.router.add_get("/api/photo/{file_id}", api_photo)
+    app.router.add_post("/api/upload", api_upload)
+    app.router.add_post("/api/generate_look", api_generate_look)
+    app.router.add_post("/api/create_invoice", api_create_invoice)
+
+    runner = web.AppRunner(app)
+    await runner.setup()
+    port = int(os.environ.get("PORT", 8080))
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
+
+async def main():
+    await start_web_server()
+    await bot.delete_webhook(drop_pending_updates=True)
+    await dp.start_polling(bot)
+
+if __name__ == "__main__":
+    asyncio.run(main())
+
