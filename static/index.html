@@ -218,17 +218,27 @@
             <div class="look-items-row" id="look-items-images"></div>
             <div style="font-family:Georgia,serif; font-size:17px; color:var(--gold-bright); margin-bottom:8px;">Вердикт стилиста</div>
             <div style="font-size:13px; line-height:1.55; color:#D1D1D6;" id="look-advice-text"></div>
-            <input type="file" id="tryon-person-input" accept="image/*" style="display:none;">
-            <div class="look-actions">
-                <button class="btn-outline-gold" id="btn-save-look">Сохранить образ</button>
-                <button class="btn-outline-gold" id="btn-tryon-look">Примерить на себя</button>
+                        <div style="margin-top: 16px;">
+                <button class="btn-outline-gold" id="btn-save-look" style="width: 100%; padding: 14px;">Сохранить образ в Лукбук</button>
             </div>
-            <div class="tryon-result-box" id="tryon-result-box">
-                <div style="font-size:11px; color:var(--gold); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px;">Виртуальная примерочная</div>
-                <img id="tryon-result-img" src="">
+        </div>
+
+        <div style="margin-top: 28px; border-top: 1px solid var(--border); padding-top: 22px;">
+            <div class="section-header">
+                <span>Персональный консьерж</span>
+                <span style="color: var(--gold);">PRIVÉ PRO</span>
+            </div>
+            <div class="look-actions" style="margin-top: 0;">
+                <button class="btn-outline-gold" id="btn-audit-buy" style="padding: 14px 8px;">🔒 Что докупить</button>
+                <button class="btn-outline-gold" id="btn-audit-capsule" style="padding: 14px 8px;">🔒 Капсула 5 дней</button>
+            </div>
+            <div class="look-result" id="audit-result-box" style="margin-top: 14px;">
+                <div id="audit-title" style="font-family:Georgia,serif; font-size:17px; color:var(--gold-bright); margin-bottom:10px;"></div>
+                <div id="audit-text" style="font-size:13px; line-height:1.6; color:#D1D1D6; white-space:pre-line;"></div>
             </div>
         </div>
     </section>
+
 
     <section id="tab-pro" class="tab-content">
         <div class="vip-card">
@@ -526,52 +536,36 @@
         });
 
 
-        async function executeTryOn(personBase64) {
-            if (!currentGeneratedLook || !currentGeneratedLook.items.length) return;
-            const garment = currentGeneratedLook.items.find(i => ['top', 'outerwear', 'bottom'].includes(i.category)) || currentGeneratedLook.items[0];
-
+                async function runProAudit(mode) {
             const overlay = document.getElementById('ai-overlay');
-            document.getElementById('ai-overlay-text').innerText = 'Виртуальная примерочная (20–40 сек)...';
+            document.getElementById('ai-overlay-text').innerText = mode === 'capsule' ? 'Собираем капсулу на 5 дней...' : 'Анализируем гардероб...';
             overlay.classList.add('active');
-
             try {
-                const res = await fetch('/api/try_on', {
+                const res = await fetch('/api/wardrobe_audit', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        person_base64: personBase64,
-                        garment_file_id: garment.file_id,
-                        category: garment.category
-                    })
+                    body: JSON.stringify({ user_id: userId, mode: mode })
                 });
                 const data = await res.json();
                 overlay.classList.remove('active');
+                if (data.error === 'PRO_REQUIRED') {
+                    notify('Эта функция доступна по клубной карте LOOKLY PRIVÉ (150 Stars).');
+                    document.querySelector('[data-tab="pro"]').click();
+                    return;
+                }
                 if (data.error) { notify(data.error); return; }
-                document.getElementById('tryon-result-img').src = data.result_base64;
-                document.getElementById('tryon-result-box').style.display = 'block';
+                document.getElementById('audit-title').innerText = data.title;
+                document.getElementById('audit-text').innerText = data.report;
+                document.getElementById('audit-result-box').classList.add('visible');
             } catch (e) {
                 overlay.classList.remove('active');
-                notify('Ошибка соединения с примерочной');
+                notify('Ошибка соединения');
             }
         }
 
-        document.getElementById('btn-tryon-look').addEventListener('click', () => {
-            const cachedPerson = localStorage.getItem('lookly_person_photo');
-            if (cachedPerson && confirm('Использовать ваше сохранённое фото для примерки? (Нажмите «Отмена», чтобы выбрать новое)')) {
-                executeTryOn(cachedPerson);
-            } else {
-                document.getElementById('tryon-person-input').click();
-            }
-        });
+        document.getElementById('btn-audit-buy').addEventListener('click', () => runProAudit('audit'));
+        document.getElementById('btn-audit-capsule').addEventListener('click', () => runProAudit('capsule'));
 
-        document.getElementById('tryon-person-input').addEventListener('change', async (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const personBase64 = await compressImage(file);
-            try { localStorage.setItem('lookly_person_photo', personBase64); } catch (err) {}
-            e.target.value = '';
-            executeTryOn(personBase64);
-        });
 
         document.getElementById('buy-pro-btn').addEventListener('click', async () => {
             try {
