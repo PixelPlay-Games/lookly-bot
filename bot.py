@@ -1,4 +1,5 @@
 import asyncio
+import base64
 import json
 import os
 from io import BytesIO
@@ -78,19 +79,11 @@ async def api_photo(request):
     return web.Response(body=photo_bytes.read(), content_type="image/jpeg")
 
 async def api_upload(request):
-    reader = await request.multipart()
-    user_id = 0
-    photo_data = None
-    while True:
-        part = await reader.next()
-        if part is None:
-            break
-        if part.name == "user_id":
-            user_id = int(await part.text())
-        elif part.name == "photo":
-            photo_data = await part.read()
+    data = await request.json()
+    user_id = int(data.get("user_id", 0))
+    b64 = data.get("image_base64", "")
 
-    if not photo_data or not user_id:
+    if not b64 or not user_id:
         return web.json_response({"error": "Файл не получен"}, status=400)
 
     user = db.get_or_create_user(user_id)
@@ -98,14 +91,12 @@ async def api_upload(request):
         return web.json_response({"error": f"Лимит бесплатного тарифа ({FREE_ITEMS_LIMIT} вещей). Активируйте Privé PRO."})
 
     try:
-        img = Image.open(BytesIO(photo_data))
-        img.thumbnail((800, 800))
-        buf = BytesIO()
-        img.convert("RGB").save(buf, format="JPEG", quality=85)
-        buf.seek(0)
+        raw_bytes = base64.b64decode(b64.split(",")[-1])
+        img = Image.open(BytesIO(raw_bytes))
+
         sent_msg = await bot.send_photo(
             chat_id=user_id,
-            photo=types.BufferedInputFile(buf.read(), filename="item.jpg"),
+            photo=types.BufferedInputFile(raw_bytes, filename="item.jpg"),
             disable_notification=True
         )
         file_id = sent_msg.photo[-1].file_id
@@ -126,7 +117,8 @@ async def api_upload(request):
         db.add_item(user_id, file_id, item_data)
         return web.json_response({"status": "ok", "item": item_data})
     except Exception as e:
-        return web.json_response({"error": f"Ошибка: {str(e)[:120]}"})
+        return web.json_response({"error": f"Ошибка ИИ: {str(e)[:120]}"})
+
 
 async def api_generate_look(request):
     data = await request.json()
