@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LOOKLY — AI Atelier</title>
+    <script src="https://telegram.org"></script>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0A0A0C;
+            --bg-card: rgba(255, 255, 255, 0.04);
+            --border-subtle: rgba(212, 195, 163, 0.16);
+            --accent-gold: #D4C3A3;
+            --accent-gold-bright: #EFE3C8;
+            --text-primary: #F5F5F7;
+            --text-secondary: #8E8E93;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding-bottom: 95px;
+        }
+        #splash-screen {
+            position: fixed; inset: 0;
+            background: radial-gradient(circle at 50% 35%, #1A1815 0%, #0A0A0C 75%);
+            z-index: 9999;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.7s;
+        }
+        #splash-screen.hidden { opacity: 0; visibility: hidden; }
+        .splash-emblem {
+            width: 64px; height: 64px;
+            border: 1px solid var(--accent-gold); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 24px;
+            animation: pulseGlow 2.4s infinite ease-in-out;
+        }
+        .splash-title {
+            font-family: 'Playfair Display', serif; font-size: 32px;
+            letter-spacing: 6px; color: var(--accent-gold-bright); font-weight: 500; margin-bottom: 8px;
+        }
+        .splash-subtitle { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--text-secondary); }
+        .loader-line { width: 140px; height: 1px; background: rgba(212, 195, 163, 0.2); margin-top: 32px; overflow: hidden; position: relative; }
+        .loader-line::after {
+            content: ''; position: absolute; left: -50%; width: 50%; height: 100%;
+            background: var(--accent-gold-bright); animation: slideLine 1.4s infinite ease-in-out;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(212, 195, 163, 0.15); transform: scale(1); }
+            50% { box-shadow: 0 0 28px 4px rgba(212, 195, 163, 0.22); transform: scale(1.03); }
+        }
+        @keyframes slideLine { 0% { left: -50%; } 100% { left: 100%; } }
+        header {
+            padding: 54px 20px 20px; display: flex; justify-content: space-between; align-items: flex-end;
+            border-bottom: 1px solid var(--border-subtle);
+            background: linear-gradient(180deg, rgba(18, 17, 15, 0.9) 0%, rgba(10, 10, 12, 0) 100%);
+        }
+        .brand-label { font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--accent-gold); margin-bottom: 4px; }
+        h1 { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 500; letter-spacing: 0.5px; }
+        .status-badge {
+            font-size: 11px; letter-spacing: 1px; padding: 6px 12px; border-radius: 20px;
+            border: 1px solid var(--border-subtle); color: var(--accent-gold); background: var(--bg-card); text-transform: uppercase;
+        }
+        .tab-content { display: none; padding: 20px; animation: fadeIn 0.4s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .upload-hero {
+            border: 1px dashed var(--accent-gold);
+            background: linear-gradient(145deg, rgba(212, 195, 163, 0.06) 0%, rgba(255, 255, 255, 0.01) 100%);
+            border-radius: 16px; padding: 24px 20px; text-align: center; cursor: pointer; margin-bottom: 24px;
+        }
+        .upload-icon-wrap {
+            width: 44px; height: 44px; border-radius: 50%; background: rgba(212, 195, 163, 0.1);
+            display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; color: var(--accent-gold-bright);
+        }
+        .upload-title { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+        .upload-desc { font-size: 12px; color: var(--text-secondary); }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+        .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: var(--text-secondary); }
+        .wardrobe-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .item-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+        .item-img-box { width: 100%; aspect-ratio: 3 / 4; background: #141417; position: relative; overflow: hidden; }
+        .item-img-box img { width: 100%; height: 100%; object-fit: cover; }
+        .item-tag {
+            position: absolute; top: 8px; left: 8px; background: rgba(10, 10, 12, 0.75);
+            backdrop-filter: blur(8px); border: 1px solid var(--border-subtle); padding: 3px 8px;
+            border-radius: 6px; font-size: 10px; color: var(--accent-gold); text-transform: uppercase; letter-spacing: 0.8px;
+        }
+        .item-info { padding: 10px 12px; }
+        .item-name { font-size: 13px; font-weight: 500; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .item-meta { font-size: 11px; color: var(--text-secondary); }
+        .occasion-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 24px; }
+        .occasion-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 18px 14px; cursor: pointer; }
+        .occasion-card.selected { border-color: var(--accent-gold); background: rgba(212, 195, 163, 0.1); }
+        .occasion-card svg { color: var(--accent-gold); margin-bottom: 12px; }
+        .occasion-name { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+        .occasion-sub { font-size: 11px; color: var(--text-secondary); }
+        .btn-luxury {
+            width: 100%; padding: 16px; border-radius: 14px; border: none;
+            background: linear-gradient(135deg, #E5D5B5 0%, #C2AE88 100%); color: #0A0A0C;
+            font-size: 13px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .look-result { margin-top: 24px; background: var(--bg-card); border: 1px solid var(--accent-gold); border-radius: 16px; padding: 18px; display: none; }
+        .look-result.visible { display: block; animation: fadeIn 0.5s ease; }
+        .look-items-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border-subtle); }
+        .look-thumb { width: 84px; height: 110px; border-radius: 10px; object-fit: cover; flex-shrink: 0; border: 1px solid var(--border-subtle); }
+        .stylist-note-title { font-family: 'Playfair Display', serif; font-size: 17px; color: var(--accent-gold-bright); margin-bottom: 8px; }
+        .stylist-note-text { font-size: 13px; line-height: 1.55; color: #D1D1D6; }
+        .vip-card { background: linear-gradient(135deg, #1E1B16 0%, #0F0E0C 100%); border: 1px solid var(--accent-gold); border-radius: 20px; padding: 24px; position: relative; overflow: hidden; }
+        .vip-title { font-family: 'Playfair Display', serif; font-size: 24px; color: var(--accent-gold-bright); margin-bottom: 6px; }
+        .vip-list { list-style: none; margin: 18px 0 24px; }
+        .vip-list li { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #E5E5EA; margin-bottom: 12px; }
+        nav.bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0; height: 78px;
+            background: rgba(12, 12, 14, 0.88); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-around; align-items: center; padding-bottom: 14px; z-index: 100;
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 5px; color: var(--text-secondary); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; width: 33.3%; }
+        .nav-item.active { color: var(--accent-gold-bright); }
+        #ai-overlay { position: fixed; inset: 0; background: rgba(10, 10, 12, 0.85); backdrop-filter: blur(10px); z-index: 5000; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+        #ai-overlay.active { display: flex; }
+    </style>
+</head>
+<body>
+    <div id="splash-screen">
+        <div class="splash-emblem">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#EFE3C8" stroke-width="1.3">
+                <path d="M12 2L15 8L21 9L16.5 14L18 20L12 17L6 20L7.5 14L3 9L9 8L12 2Z"/>
+            </svg>
+        </div>
+        <div class="splash-title">LOOKLY</div>
+        <div class="splash-subtitle">Personal AI Atelier</div>
+        <div class="loader-line"></div>
+    </div>
+
+    <div id="ai-overlay">
+        <div class="splash-emblem">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#EFE3C8" stroke-width="1.4">
+                <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
+            </svg>
+        </div>
+        <div id="ai-overlay-text" style="font-family: 'Playfair Display', serif; font-size: 20px; color: #EFE3C8; margin-bottom: 6px;">Анализируем силуэт...</div>
+        <div style="font-size: 12px; color: #8E8E93;">Искусственный интеллект подбирает параметры</div>
+    </div>
+
+    <header>
+        <div>
+            <div class="brand-label">Private Wardrobe</div>
+            <h1 id="page-title">Архив вещей</h1>
+        </div>
+        <div class="status-badge" id="user-tier">Member</div>
+    </header>
+
+    <section id="tab-wardrobe" class="tab-content active">
+        <input type="file" id="photo-input" accept="image/*" style="display: none;">
+        <div class="upload-hero" onclick="document.getElementById('photo-input').click()">
+            <div class="upload-icon-wrap">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 5v14M5 12h14"/>
+                </svg>
+            </div>
+            <div class="upload-title">Добавить предмет гардероба</div>
+            <div class="upload-desc">Загрузите фото вещи — ИИ определит стиль, цвет и сезон</div>
+        </div>
+        <div class="section-header">
+            <span class="section-title">Ваша коллекция</span>
+            <span class="section-title" id="items-counter">0 вещей</span>
+        </div>
+        <div class="wardrobe-grid" id="wardrobe-list"></div>
+    </section>
+
+    <section id="tab-atelier" class="tab-content">
+        <div class="section-header">
+            <span class="section-title">Выберите настроение и повод</span>
+        </div>
+        <div class="occasion-grid">
+            <div class="occasion-card selected" onclick="selectOccasion(this, 'casual')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                    <path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3"/>
+                </svg>
+                <div class="occasion-name">Daytime Casual</div>
+                <div class="occasion-sub">Городской комфорт и прогулки</div>
+            </div>
+            <div class="occasion-card" onclick="selectOccasion(this, 'office')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                    <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                </svg>
+                <div class="occasion-name">Smart Office</div>
+                <div class="occasion-sub">Деловые встречи и работа</div>
+            </div>
+            <div class="occasion-card" onclick="selectOccasion(this, 'date')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                    <path d="M8 22h8M12 15v7M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5z"/>
+                </svg>
+                <div class="occasion-name">Evening & Date</div>
+                <div class="occasion-sub">Ужин, театр, особый выход</div>
+            </div>
+            <div class="occasion-card" onclick="selectOccasion(this, 'sport')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                </svg>
+                <div class="occasion-name">Active & Lounge</div>
+                <div class="occasion-sub">Динамика, поездки и спорт</div>
+            </div>
+        </div>
+        <button class="btn-luxury" onclick="generateLook()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/>
+            </svg>
+            Собрать идеальный образ
+        </button>
+        <div class="look-result" id="look-result-box">
+            <div class="look-items-row" id="look-items-images"></div>
+            <div class="stylist-note-title">Вердикт стилиста</div>
+            <div class="stylist-note-text" id="look-advice-text"></div>
+        </div>
+    </section>
+    <section id="tab-pro" class="tab-content">
+        <div class="vip-card">
+            <div class="brand-label">Limited Access</div>
+            <div class="vip-title">LOOKLY PRIVÉ</div>
+            <div style="font-size: 13px; color: #8E8E93;">Безграничный цифровой гардероб и персональный ИИ-стилист</div>
+            <ul class="vip-list">
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4C3A3" stroke-width="1.6"><polyline points="20 6 9 17 4 12"/></svg>Неограниченное хранение вещей в архиве</li>
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4C3A3" stroke-width="1.6"><polyline points="20 6 9 17 4 12"/></svg>Безлимитная генерация капсул под любой повод</li>
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4C3A3" stroke-width="1.6"><polyline points="20 6 9 17 4 12"/></svg>Приоритетная скорость обработки нейросети</li>
+            </ul>
+            <button class="btn-luxury" id="buy-pro-btn" onclick="buyPro()">Активировать навсегда • 150 Stars</button>
+        </div>
+    </section>
+
+    <nav class="bottom-nav">
+        <div class="nav-item active" onclick="switchTab('wardrobe', 'Архив вещей', this)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>
+            </svg>
+            <span>Гардероб</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('atelier', 'Ателье образов', this)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/>
+            </svg>
+            <span>Стилист</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('pro', 'Клубная карта', this)">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+            <span>Privé</span>
+        </div>
+    </nav>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+        if (tg.requestFullscreen) { try { tg.requestFullscreen(); } catch (e) {} }
+        tg.setHeaderColor('#0A0A0C');
+        tg.setBackgroundColor('#0A0A0C');
+
+        const userId = tg.initDataUnsafe?.user?.id || 123456789;
+        let selectedOccasion = 'casual';
+
+        window.addEventListener('load', () => {
+            loadWardrobe();
+            setTimeout(() => { document.getElementById('splash-screen').classList.add('hidden'); }, 1400);
+        });
+
+        function switchTab(tabId, title, el) {
+            if (tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('tab-' + tabId).classList.add('active');
+            el.classList.add('active');
+            document.getElementById('page-title').innerText = title;
+        }
+
+        function selectOccasion(card, occasion) {
+            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+            document.querySelectorAll('.occasion-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            selectedOccasion = occasion;
+        }
+
+        async function loadWardrobe() {
+            try {
+                const res = await fetch(`/api/wardrobe?user_id=${userId}`);
+                const data = await res.json();
+                if (data.is_pro) {
+                    document.getElementById('user-tier').innerText = 'PRIVÉ PRO';
+                    document.getElementById('buy-pro-btn').innerText = 'Статус активирован';
+                    document.getElementById('buy-pro-btn').disabled = true;
+                }
+                const list = document.getElementById('wardrobe-list');
+                document.getElementById('items-counter').innerText = `${data.items.length} вещей`;
+                list.innerHTML = '';
+                data.items.forEach(item => {
+                    list.innerHTML += `
+                        <div class="item-card">
+                            <div class="item-img-box">
+                                <span class="item-tag">${item.style || 'Base'}</span>
+                                <img src="/api/photo/${item.file_id}" loading="lazy" alt="">
+                            </div>
+                            <div class="item-info">
+                                <div class="item-name">${item.description}</div>
+                                <div class="item-meta">${item.color} • ${item.season}</div>
+                            </div>
+                        </div>`;
+                });
+            } catch (e) { console.error(e); }
+        }
+
+        document.getElementById('photo-input').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const overlay = document.getElementById('ai-overlay');
+            document.getElementById('ai-overlay-text').innerText = 'Оцифровываем предмет...';
+            overlay.classList.add('active');
+
+            const formData = new FormData();
+            formData.append('photo', file);
+            formData.append('user_id', userId);
+
+            try {
+                const res = await fetch('/api/upload', { method: 'POST', body: formData });
+                const result = await res.json();
+                overlay.classList.remove('active');
+                if (result.error) { tg.showAlert(result.error); }
+                else {
+                    if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+                    loadWardrobe();
+                }
+            } catch (err) {
+                overlay.classList.remove('active');
+                tg.showAlert('Ошибка соединения с сервером');
+            }
+            e.target.value = '';
+        });
+
+        async function generateLook() {
+            const overlay = document.getElementById('ai-overlay');
+            document.getElementById('ai-overlay-text').innerText = 'Стилист подбирает сочетание...';
+            overlay.classList.add('active');
+            try {
+                const res = await fetch('/api/generate_look', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId, occasion: selectedOccasion })
+                });
+                const data = await res.json();
+                overlay.classList.remove('active');
+                if (data.error) { tg.showAlert(data.error); return; }
+                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+                const row = document.getElementById('look-items-images');
+                row.innerHTML = '';
+                data.items.forEach(it => { row.innerHTML += `<img class="look-thumb" src="/api/photo/${it.file_id}" alt="">`; });
+                document.getElementById('look-advice-text').innerText = data.advice;
+                document.getElementById('look-result-box').classList.add('visible');
+            } catch (e) {
+                overlay.classList.remove('active');
+                tg.showAlert('Не удалось собрать образ. Попробуйте еще раз.');
+            }
+        }
+
+        async function buyPro() {
+            try {
+                const res = await fetch('/api/create_invoice', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId })
+                });
+                const data = await res.json();
+                if (data.invoice_link) {
+                    tg.openInvoice(data.invoice_link, (status) => {
+                        if (status === 'paid') {
+                            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+                            loadWardrobe();
+                        }
+                    });
+                }
+            } catch (e) { tg.showAlert('Ошибка создания счета'); }
+        }
+    </script>
+</body>
+</html>
