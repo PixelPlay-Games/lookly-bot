@@ -547,3 +547,158 @@
                 renderWardrobe();
             } catch (e) {}
         }
+        function compressImage(file) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const max = 650;
+                    let w = img.width, h = img.height;
+                    if (w > max || h > max) {
+                        if (w > h) { h = Math.round(h * max / w); w = max; }
+                        else { w = Math.round(w * max / h); h = max; }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    resolve(canvas.toDataURL('image/jpeg', 0.8));
+                };
+                img.src = URL.createObjectURL(file);
+            });
+        }
+
+        document.getElementById('photo-input').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const overlay = document.getElementById('ai-overlay');
+            document.getElementById('ai-overlay-text').innerText = 'Оцифровываем предмет...';
+            overlay.classList.add('active');
+
+            try {
+                const base64Img = await compressImage(file);
+                const res = await fetch('/api/upload', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId, image_base64: base64Img })
+                });
+                const result = await res.json();
+                overlay.classList.remove('active');
+                if (result.error) notify(result.error);
+                else loadWardrobe();
+            } catch (err) {
+                overlay.classList.remove('active');
+                notify('Ошибка: ' + err.message);
+            }
+            e.target.value = '';
+        });
+
+        document.getElementById('btn-gen-look').addEventListener('click', async () => {
+            const cityVal = document.getElementById('city-input').value.trim();
+            if (cityVal) localStorage.setItem('lookly_city', cityVal);
+
+            const overlay = document.getElementById('ai-overlay');
+            document.getElementById('ai-overlay-text').innerText = 'Стилист собирает лук...';
+            overlay.classList.add('active');
+            try {
+                const res = await fetch('/api/generate_look', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId, occasion: selectedOccasion, city: cityVal })
+                });
+                const data = await res.json();
+                overlay.classList.remove('active');
+                if (data.error) { notify(data.error); return; }
+
+                const wBadge = document.getElementById('look-weather-badge');
+                if (data.weather) {
+                    document.getElementById('look-weather-text').innerText = data.weather;
+                    wBadge.style.display = 'inline-flex';
+                } else {
+                    wBadge.style.display = 'none';
+                }
+
+                document.getElementById('look-items-images').innerHTML = buildSpreadHtml(data.items);
+                document.getElementById('look-advice-text').innerText = data.advice;
+
+                currentGeneratedLook = {
+                    occasion: selectedOccasion,
+                    advice: data.advice,
+                    items: data.items
+                };
+                document.getElementById('look-result-box').classList.add('visible');
+            } catch (e) {
+                overlay.classList.remove('active');
+                notify('Ошибка генерации');
+            }
+        });
+        document.getElementById('btn-save-look').addEventListener('click', async () => {
+            if (!currentGeneratedLook) return;
+            try {
+                const res = await fetch('/api/save_look', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user_id: userId,
+                        occasion: currentGeneratedLook.occasion,
+                        advice: currentGeneratedLook.advice,
+                        items: currentGeneratedLook.items
+                    })
+                });
+                const data = await res.json();
+                if (data.status === 'ok') notify('Образ сохранён в ваш Лукбук');
+                else notify(data.error || 'Не удалось сохранить');
+            } catch (e) {
+                notify('Ошибка сети');
+            }
+        });
+
+        async function runProAudit(mode) {
+            const overlay = document.getElementById('ai-overlay');
+            document.getElementById('ai-overlay-text').innerText = mode === 'capsule' ? 'Собираем капсулу на 5 дней...' : 'Проводим аудит гардероба...';
+            overlay.classList.add('active');
+            try {
+                const res = await fetch('/api/wardrobe_audit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId, mode: mode })
+                });
+                const data = await res.json();
+                overlay.classList.remove('active');
+                if (data.error === 'PRO_REQUIRED') {
+                    notify('Доступно по клубной карте LOOKLY PRIVÉ (150 Stars).');
+                    document.querySelector('[data-tab="pro"]').click();
+                    return;
+                }
+                if (data.error) { notify(data.error); return; }
+                document.getElementById('audit-title').innerText = data.title;
+                document.getElementById('audit-text').innerText = data.report;
+                document.getElementById('audit-result-box').classList.add('visible');
+            } catch (e) {
+                overlay.classList.remove('active');
+                notify('Ошибка соединения');
+            }
+        }
+
+        document.getElementById('btn-audit-buy').addEventListener('click', () => runProAudit('audit'));
+        document.getElementById('btn-audit-capsule').addEventListener('click', () => runProAudit('capsule'));
+
+        document.getElementById('buy-pro-btn').addEventListener('click', async () => {
+            try {
+                const res = await fetch('/api/create_invoice', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ user_id: userId })
+                });
+                const data = await res.json();
+                if (data.invoice_link && tg && tg.openInvoice) {
+                    tg.openInvoice(data.invoice_link, (status) => {
+                        if (status === 'paid') loadWardrobe();
+                    });
+                }
+            } catch (e) { notify('Ошибка оплаты'); }
+        });
+
+        loadWardrobe();
+    </script>
+</body>
+</html>
