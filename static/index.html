@@ -29,16 +29,26 @@
         .tab-content { display: none; padding: 8px 20px 24px; }
         .tab-content.active { display: block; animation: fadeIn 0.25s ease; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-        .editorial-banner { display: flex; align-items: center; justify-content: space-between; gap: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 16px 18px; margin-bottom: 24px; cursor: pointer; }
-        .add-circle { width: 42px; height: 42px; border-radius: 14px; background: var(--accent); color: #0A0A0C; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .sec-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 12px; font-weight: 600; color: var(--muted); }
-               .cat-scroll { display: flex; gap: 20px; overflow-x: auto; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--border); scrollbar-width: none; }
+             .sec-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 12px; font-weight: 600; color: var(--muted); }
+        .hero-card { background: linear-gradient(145deg, #1A1815 0%, #111114 65%, #161411 100%); border: 1px solid var(--border-accent); border-radius: 22px; padding: 18px; margin-bottom: 22px; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45); }
+        .hero-tag { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+        .hero-title { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 4px; }
+        .hero-sub { font-size: 12px; color: var(--muted); margin-bottom: 16px; line-height: 1.4; }
+        .hero-actions { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; }
+        .btn-hero-main { background: var(--accent); color: #0A0A0C; border: none; border-radius: 14px; padding: 12px 14px; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+        .btn-hero-sec { background: rgba(255, 255, 255, 0.06); color: var(--text); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+        .cat-scroll { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 18px; scrollbar-width: none; }
         .cat-scroll::-webkit-scrollbar { display: none; }
-        .cat-pill { padding: 4px 0 10px; border: none; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: 0.2s; margin-bottom: -15px; }
-        .cat-pill.active { color: var(--text); border-bottom-color: var(--accent); font-weight: 700; }
+        .cat-pill { min-width: 88px; padding: 12px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; cursor: pointer; flex-shrink: 0; transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+        .cat-pill.active { background: linear-gradient(155deg, #242019 0%, #16161A 100%); border-color: var(--accent); color: var(--text); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(226, 207, 173, 0.12); }
+        .cat-en { font-size: 9px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; opacity: 0.65; }
+        .cat-pill.active .cat-en { color: var(--accent); opacity: 1; }
+        .cat-ru { font-size: 12px; font-weight: 600; color: var(--text); }
+        .wardrobe-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .item-card { min-width: 0; background: var(--surface); border-radius: 18px; padding: 8px; border: 1px solid var(--border); animation: cardPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+        @keyframes cardPop { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .btn-hero-main:active, .btn-hero-sec:active, .cat-pill:active, .story-card:active, .btn-primary:active, .vault-btn:active, .item-card:active, .nav-item:active { transform: scale(0.95); }
 
-        .wardrobe-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-        .item-card { background: var(--surface); border-radius: 18px; padding: 8px; border: 1px solid var(--border); }
         .item-podium { width: 100%; aspect-ratio: 3/4; background: var(--podium); border-radius: 12px; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
         .item-podium img { width: 100%; height: 100%; object-fit: contain; padding: 10px; mix-blend-mode: multiply; }
         .item-badge { position: absolute; bottom: 8px; left: 8px; background: rgba(10, 10, 12, 0.78); backdrop-filter: blur(8px); padding: 4px 8px; border-radius: 8px; font-size: 10px; font-weight: 600; color: var(--text); }
@@ -113,29 +123,55 @@
 
      <section id="tab-wardrobe" class="tab-content active">
 
-        <input type="file" id="photo-input" accept="image/*" style="display:none">
-        <label for="photo-input" class="editorial-banner">
-            <div>
-                <div style="font-size:15px;font-weight:700;margin-bottom:3px;">Добавить вещь</div>
-                <div style="font-size:12px;color:var(--muted);">Загрузите фото одежды или обуви</div>
+                <div class="hero-card">
+            <div class="hero-tag">CURATED WARDROBE</div>
+            <div class="hero-title">Твой цифровой гардероб</div>
+            <div class="hero-sub">Оцифруй вещи по фото и собирай стильные образы с ИИ-стилистом</div>
+            <div class="hero-actions">
+                <label for="photo-input" class="btn-hero-main">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+                    <span>Добавить вещь</span>
+                </label>
+                <button class="btn-hero-sec" onclick="document.querySelector('[data-tab=atelier]').click()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E2CFAD" stroke-width="2"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
+                    <span>Собрать лук</span>
+                </button>
             </div>
-            <div class="add-circle">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
-            </div>
-        </label>
+        </div>
 
         <div class="sec-label">
-            <span>Категории</span>
+            <span>CATEGORIES</span>
             <span id="items-counter" style="color:var(--text);">0 вещей</span>
         </div>
         <div class="cat-scroll" id="cat-bar">
-            <div class="cat-pill active" data-cat="all">Все</div>
-            <div class="cat-pill" data-cat="looks">Лукбук</div>
-            <div class="cat-pill" data-cat="top">Верх</div>
-            <div class="cat-pill" data-cat="bottom">Низ</div>
-            <div class="cat-pill" data-cat="outerwear">Верхняя одежда</div>
-            <div class="cat-pill" data-cat="shoes">Обувь</div>
-            <div class="cat-pill" data-cat="accessories">Аксессуары</div>
+            <div class="cat-pill active" data-cat="all">
+                <div class="cat-en">ALL</div>
+                <div class="cat-ru">Все вещи</div>
+            </div>
+            <div class="cat-pill" data-cat="looks">
+                <div class="cat-en">LOOKBOOK</div>
+                <div class="cat-ru">Образы</div>
+            </div>
+            <div class="cat-pill" data-cat="top">
+                <div class="cat-en">TOPS</div>
+                <div class="cat-ru">Верх</div>
+            </div>
+            <div class="cat-pill" data-cat="bottom">
+                <div class="cat-en">BOTTOMS</div>
+                <div class="cat-ru">Низ</div>
+            </div>
+            <div class="cat-pill" data-cat="outerwear">
+                <div class="cat-en">OUTERWEAR</div>
+                <div class="cat-ru">Верхняя</div>
+            </div>
+            <div class="cat-pill" data-cat="shoes">
+                <div class="cat-en">SHOES</div>
+                <div class="cat-ru">Обувь</div>
+            </div>
+            <div class="cat-pill" data-cat="accessories">
+                <div class="cat-en">DETAILS</div>
+                <div class="cat-ru">Аксессуары</div>
+            </div>
         </div>
 
         <div class="wardrobe-grid" id="wardrobe-grid"></div>
