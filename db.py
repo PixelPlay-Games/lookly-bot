@@ -56,3 +56,28 @@ def check_and_increment_gen_limit(user_id: int, free_limit: int = 2) -> bool:
 
 def delete_user_data(user_id: int):
     supabase.table("users").delete().eq("user_id", user_id).execute()
+import json
+
+def save_look(user_id: int, occasion: str, advice: str, items: list):
+    data = {
+        "user_id": user_id,
+        "occasion": occasion,
+        "advice": advice,
+        "items_json": json.dumps(items, ensure_ascii=False)
+    }
+    res = supabase.table("looks").insert(data).execute()
+    return res.data[0] if res.data else {}
+
+def get_user_looks(user_id: int) -> list:
+    res = supabase.table("looks").select("*").eq("user_id", user_id).order("id", desc=True).execute()
+    looks = []
+    for row in res.data:
+        try:
+            row["items"] = json.loads(row.get("items_json") or "[]")
+        except Exception:
+            row["items"] = []
+        looks.append(row)
+    return looks
+
+def delete_look(user_id: int, look_id: int):
+    supabase.table("looks").delete().eq("user_id", user_id).eq("id", look_id).execute()
