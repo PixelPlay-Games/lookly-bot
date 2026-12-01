@@ -26,7 +26,6 @@ FREE_ITEMS_LIMIT = 10
 FREE_GENS_PER_DAY = 2
 MODELS_FALLBACK = [
     "gemini-3.8-flash",
-    "gemini-3.8-flash",
     "gemini-3.8-flash-preview",
     "gemini-3.8-flash"
 ]
