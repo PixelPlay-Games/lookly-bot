@@ -274,18 +274,39 @@
             } catch (e) {}
         }
 
+                function compressImage(file) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const max = 700;
+                    let w = img.width, h = img.height;
+                    if (w > max || h > max) {
+                        if (w > h) { h = Math.round(h * max / w); w = max; }
+                        else { w = Math.round(w * max / h); h = max; }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    canvas.toBlob((blob) => resolve(blob), 'image/jpeg', 0.82);
+                };
+                img.src = URL.createObjectURL(file);
+            });
+        }
+
         document.getElementById('photo-input').addEventListener('change', async (e) => {
-            const file = e.target.files[0];
+            const file = e.target.files;
             if (!file) return;
             const overlay = document.getElementById('ai-overlay');
             document.getElementById('ai-overlay-text').innerText = 'Оцифровываем вещь...';
             overlay.classList.add('active');
 
-            const fd = new FormData();
-            fd.append('photo', file);
-            fd.append('user_id', userId);
-
             try {
+                const smallBlob = await compressImage(file);
+                const fd = new FormData();
+                fd.append('photo', smallBlob, 'item.jpg');
+                fd.append('user_id', userId);
+
                 const res = await fetch('/api/upload', { method: 'POST', body: fd });
                 const result = await res.json();
                 overlay.classList.remove('active');
@@ -293,10 +314,11 @@
                 else loadWardrobe();
             } catch (err) {
                 overlay.classList.remove('active');
-                notify('Ошибка загрузки фото');
+                notify('Сбой сети: ' + err.message);
             }
             e.target.value = '';
         });
+
 
         document.getElementById('btn-gen-look').addEventListener('click', async () => {
             const overlay = document.getElementById('ai-overlay');
