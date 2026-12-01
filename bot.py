@@ -8,12 +8,12 @@ from pillow_heif import register_heif_opener
 register_heif_opener()
 
 from aiohttp import web
-
 from aiogram import Bot, Dispatcher, F, types
 from aiogram.filters import Command
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo, LabeledPrice, PreCheckoutQuery
 from google import genai
 from google.genai import types as genai_types
+from gradio_client import Client, handle_file
 
 import db
 
@@ -27,10 +27,29 @@ FREE_GENS_PER_DAY = 2
 MODELS_FALLBACK = [
     "gemini-3.8-flash",
     "gemini-3.8-flash-preview",
-    "gemini-3.8-flash"
+    "gemini-2.5-flash"
 ]
 
 
+def cutout_to_white_bg(raw_bytes):
+    try:
+        temp_path = "/tmp/input_item.jpg"
+        with open(temp_path, "wb") as f:
+            f.write(raw_bytes)
+        hf_client = Client("not-lain/background-removal")
+        result_path = hf_client.predict(image=handle_file(temp_path), api_name="/image")
+        if isinstance(result_path, (list, tuple)):
+            result_path = result_path[0]
+        fg = Image.open(result_path).convert("RGBA")
+        white_bg = Image.new("RGBA", fg.size, (255, 255, 255, 255))
+        white_bg.paste(fg, (0, 0), fg)
+        final_img = white_bg.convert("RGB")
+        out = BytesIO()
+        final_img.save(out, format="JPEG", quality=88)
+        return out.getvalue(), final_img
+    except Exception:
+        img = Image.open(BytesIO(raw_bytes)).convert("RGB")
+        return raw_bytes, img
 
 
 async def ask_gemini_json(contents):
@@ -48,11 +67,12 @@ async def ask_gemini_json(contents):
             await asyncio.sleep(attempt * 1.2)
     raise last_error
 
+
 @dp.message(Command("start"))
 async def cmd_start(message: types.Message):
     db.get_or_create_user(message.from_user.id, message.from_user.username)
     kb = InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="Открыть LOOKLY Atelier", web_app=WebAppInfo(url=f"{APP_URL}?uid={message.from_user.id}"))]
+        [InlineKeyboardButton(text="Открыть LOOKLY Atelier", web_app=WebAppInfo(url=f"{APP_URL}?uid={message.from_user.id}"))]
     ])
     await message.answer(
         "Добро пожаловать в **LOOKLY** — ваше персональное ИИ-ателье и цифровой архив гардероба.\n\n"
@@ -61,16 +81,20 @@ async def cmd_start(message: types.Message):
         parse_mode="Markdown"
     )
 
+
 @dp.pre_checkout_query()
 async def pre_checkout_handler(pre_checkout_query: PreCheckoutQuery):
     await pre_checkout_query.answer(ok=True)
+
 
 @dp.message(F.successful_payment)
 async def successful_payment_handler(message: types.Message):
     db.supabase.table("users").update({"is_pro": True}).eq("user_id", message.from_user.id).execute()
 
+
 async def serve_index(request):
     return web.FileResponse("static/index.html")
+
 
 async def api_wardrobe(request):
     user_id = int(request.query.get("user_id", 0))
@@ -78,11 +102,13 @@ async def api_wardrobe(request):
     items = db.get_user_wardrobe(user_id)
     return web.json_response({"is_pro": user.get("is_pro", False), "items": items})
 
+
 async def api_photo(request):
     file_id = request.match_info["file_id"]
     file_info = await bot.get_file(file_id)
     photo_bytes = await bot.download_file(file_info.file_path)
     return web.Response(body=photo_bytes.read(), content_type="image/jpeg")
+
 
 async def api_upload(request):
     data = await request.json()
@@ -98,11 +124,12 @@ async def api_upload(request):
 
     try:
         raw_bytes = base64.b64decode(b64.split(",")[-1])
-        img = Image.open(BytesIO(raw_bytes))
+        loop = asyncio.get_running_loop()
+        clean_bytes, img = await loop.run_in_executor(None, cutout_to_white_bg, raw_bytes)
 
         sent_msg = await bot.send_photo(
             chat_id=user_id,
-            photo=types.BufferedInputFile(raw_bytes, filename="item.jpg"),
+            photo=types.BufferedInputFile(clean_bytes, filename="item.jpg"),
             disable_notification=True
         )
         file_id = sent_msg.photo[-1].file_id
@@ -155,6 +182,7 @@ async def api_generate_look(request):
     except Exception:
         return web.json_response({"error": "Стилист сейчас занят. Нажмите кнопку еще раз."})
 
+
 async def api_create_invoice(request):
     link = await bot.create_invoice_link(
         title="LOOKLY PRIVÉ",
@@ -164,6 +192,7 @@ async def api_create_invoice(request):
         prices=[LabeledPrice(label="LOOKLY PRIVÉ", amount=150)]
     )
     return web.json_response({"invoice_link": link})
+
 
 async def start_web_server():
     app = web.Application(client_max_size=15 * 1024 * 1024)
@@ -180,10 +209,12 @@ async def start_web_server():
     site = web.TCPSite(runner, "0.0.0.0", port)
     await site.start()
 
+
 async def main():
     await start_web_server()
     await bot.delete_webhook(drop_pending_updates=True)
     await dp.start_polling(bot)
+
 
 if __name__ == "__main__":
     asyncio.run(main())
