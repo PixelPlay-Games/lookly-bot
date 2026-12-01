@@ -457,3 +457,41 @@
                 notify('Не удалось удалить вещь');
             }
         }
+        function buildSpreadHtml(items) {
+            let html = '';
+            (items || []).forEach((it, idx) => {
+                if (idx === 0) {
+                    html += '<div class="spread-piece"><img src="/api/photo/' + it.file_id + '">' +
+                        '<div class="piece-info"><div class="piece-kicker">Key Piece</div><div class="piece-name">' + it.description + '</div></div></div>';
+                } else {
+                    html += '<div class="spread-piece"><div class="piece-img-wrap"><img src="/api/photo/' + it.file_id + '"></div>' +
+                        '<div class="piece-info"><div class="piece-name">' + it.description + '</div></div></div>';
+                }
+            });
+            return html;
+        }
+
+        async function loadSavedLooks() {
+            const container = document.getElementById('saved-looks-list');
+            container.innerHTML = '<div style="color:var(--muted); font-size:12px;">Загружаем лукбук...</div>';
+            try {
+                const res = await fetch('/api/looks?user_id=' + userId);
+                const data = await res.json();
+                const looks = data.looks || [];
+                document.getElementById('items-counter').innerText = looks.length + ' образов';
+                container.innerHTML = '';
+                if (!looks.length) {
+                    container.innerHTML = '<div style="color:var(--muted); font-size:13px; text-align:center; padding:32px;">Ваш лукбук пока пуст. Соберите первый образ во вкладке «Стилист».</div>';
+                    return;
+                }
+                looks.forEach(lk => {
+                    container.innerHTML += '<div class="saved-look-card">' +
+                        '<button class="del-btn" onclick="deleteSavedLook(' + lk.id + ')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>' +
+                        '<div class="brand-kicker" style="margin-bottom:12px;">' + (lk.occasion || 'Editorial Look') + '</div>' +
+                        '<div class="spread-grid">' + buildSpreadHtml(lk.items) + '</div>' +
+                        '<div style="font-size:12px; line-height:1.6; color:#DEDCD6;">' + lk.advice + '</div></div>';
+                });
+            } catch (e) {
+                container.innerHTML = '';
+            }
+        }
