@@ -125,8 +125,8 @@ async def api_upload(request):
         item_data = await ask_gemini_json([img, prompt])
         db.add_item(user_id, file_id, item_data)
         return web.json_response({"status": "ok", "item": item_data})
-    except Exception:
-        return web.json_response({"error": "ИИ сейчас перегружен. Попробуйте загрузить фото еще раз."})
+        except Exception as e:
+        return web.json_response({"error": f"Ошибка: {str(e)[:120]}"})
 
 async def api_generate_look(request):
     data = await request.json()
