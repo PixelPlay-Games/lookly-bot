@@ -179,22 +179,29 @@ async def get_city_weather(city: str) -> str:
             async with session.get(geo_url, timeout=5) as resp:
                 geo = await resp.json()
             results = geo.get("results")
-            if not results:
-                return ""
-            loc = results[0]
-            lat, lon, resolved_name = loc["latitude"], loc["longitude"], loc["name"]
-            w_url = f"https://open-meteo.com{lat}&longitude={lon}&current=temperature_2m,apparent_temperature,precipitation,wind_speed_10m"
-            async with session.get(w_url, timeout=5) as w_resp:
-                w_data = await w_resp.json()
-            curr = w_data.get("current", {})
-            temp = curr.get("temperature_2m")
-            feels = curr.get("apparent_temperature")
-            precip = curr.get("precipitation", 0)
-            wind = curr.get("wind_speed_10m", 0)
-            rain_txt = "осадки" if precip > 0 else "сухо"
-            return f"{resolved_name}: {temp}°C (ощущается как {feels}°C, {rain_txt}, ветер {wind} км/ч)"
+            if results:
+                loc = next(iter(results))
+                lat, lon, resolved_name = loc["latitude"], loc["longitude"], loc["name"]
+                w_url = f"https://open-meteo.com{lat}&longitude={lon}&current=temperature_2m,apparent_temperature,precipitation,wind_speed_10m"
+                async with session.get(w_url, timeout=5) as w_resp:
+                    w_data = await w_resp.json()
+                curr = w_data.get("current", {})
+                temp = curr.get("temperature_2m")
+                feels = curr.get("apparent_temperature")
+                precip = curr.get("precipitation", 0)
+                rain_txt = "осадки" if precip > 0 else "без осадков"
+                return f"{resolved_name} • {temp}°C (ощущается {feels}°C, {rain_txt})"
     except Exception:
-        return ""
+        pass
+    try:
+        async with aiohttp.ClientSession() as session:
+            async with session.get(f"https://wttr.in{city}?format=%l:+%t+(%f)&lang=ru", timeout=5) as r:
+                if r.status == 200:
+                    return (await r.text()).strip()
+    except Exception:
+        pass
+    return ""
+
 
 
 async def api_generate_look(request):
