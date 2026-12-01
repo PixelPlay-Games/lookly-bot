@@ -335,11 +335,12 @@ def run_virtual_tryon(person_bytes, garment_bytes, category_type):
                     kwargs[pname] = 20
 
 
-            res = client.predict(**kwargs, api_name=target_ep)
-            out_path = res if isinstance(res, (list, tuple)) else res
+                        res = client.predict(**kwargs, api_name=target_ep)
+            out_path = next(iter(res)) if isinstance(res, (list, tuple)) else res
             if isinstance(out_path, dict):
                 out_path = out_path.get("path") or out_path.get("url")
             with open(out_path, "rb") as f:
+
                 return base64.b64encode(f.read()).decode("utf-8"), None
         except Exception as e:
             errors.append(f"{space_name.split('/')[-1]}: {str(e)[:65]}")
