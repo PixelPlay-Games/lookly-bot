@@ -7,7 +7,9 @@ from PIL import Image
 from pillow_heif import register_heif_opener
 register_heif_opener()
 
+import aiohttp
 from aiohttp import web
+
 from aiogram import Bot, Dispatcher, F, types
 from aiogram.filters import Command
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo, LabeledPrice, PreCheckoutQuery
@@ -152,14 +154,15 @@ async def api_upload(request):
         except Exception:
             pass
 
-        prompt = (
-            "Ты люксовый фэшн-стилист. Проанализируй вещь на фото и верни ТОЛЬКО валидный JSON:\n"
+                prompt = (
+            "Ты люксовый фэшн-стилист. Проанализируй вещь или аксессуар на фото и верни ТОЛЬКО валидный JSON:\n"
             '{"category": "top | bottom | outerwear | shoes | accessory", '
             '"color": "цвет на русском с большой буквы", '
-            '"style": "стиль на русском (Кэжуал, Офис, Вечерний, Спорт)", '
-            '"season": "сезон на русском", '
-            '"description": "элегантное название вещи из 2-3 слов на русском"}'
+            '"style": "стиль на русском (Кэжуал, Офис, Вечерний, Спорт, Олд Мани)", '
+            '"season": "сезон на русском (Всесезон, Лето, Демисезон, Зима)", '
+            '"description": "точное название из 2-4 слов (например: Серебряная цепь, Классические часы, Белая рубашка)"}'
         )
+
         item_data = await ask_gemini_json([img, prompt])
         db.add_item(user_id, file_id, item_data)
         return web.json_response({"status": "ok", "item": item_data})
@@ -167,10 +170,35 @@ async def api_upload(request):
         return web.json_response({"error": f"Ошибка ИИ: {str(e)[:120]}"})
 
 
+async def get_city_weather(city: str) -> str:
+    if not city:
+        return ""
+    try:
+        async with aiohttp.ClientSession() as session:
+            geo_url = f"https://open-meteo.com{city}&count=1&language=ru&format=json"
+            async with session.get(geo_url, timeout=5) as resp:
+                geo = await resp.json()
+            if not geo.get("results"):
+                return ""
+            loc = geo["results"][0]
+            lat, lon, resolved_name = loc["latitude"], loc["longitude"], loc["name"]
+            w_url = f"https://open-meteo.com{lat}&longitude={lon}&current=temperature_2m,precipitation,wind_speed_10m"
+            async with session.get(w_url, timeout=5) as w_resp:
+                w_data = await w_resp.json()
+            curr = w_data.get("current", {})
+            temp = curr.get("temperature_2m")
+            precip = curr.get("precipitation", 0)
+            wind = curr.get("wind_speed_10m", 0)
+            rain_txt = "осадки" if precip > 0 else "без осадков"
+            return f"Город: {resolved_name}, температура сейчас: {temp}°C ({rain_txt}, ветер {wind} км/ч)."
+    except Exception:
+        return ""
+
 async def api_generate_look(request):
     data = await request.json()
     user_id = int(data.get("user_id", 0))
     occasion = data.get("occasion", "casual")
+    city = data.get("city", "").strip()
 
     items = db.get_user_wardrobe(user_id)
     if len(items) < 2:
@@ -179,22 +207,45 @@ async def api_generate_look(request):
     if not db.check_and_increment_gen_limit(user_id, FREE_GENS_PER_DAY):
         return web.json_response({"error": f"Дневной лимит ({FREE_GENS_PER_DAY} образа) исчерпан. Откройте Privé PRO."})
 
-    wardrobe_text = "\n".join([f"ID:{i['id']} | {i['category']} | {i['description']} ({i['color']}, {i['style']})" for i in items])
+    weather_info = await get_city_weather(city)
+    weather_block = f"\nАктуальная погода: {weather_info}\nОбязательно подбери одежду и верхний слой строго по этой температуре и погоде!" if weather_info else ""
+
+    wardrobe_text = "\n".join([
+        f"ID:{i['id']} | Категория:{i['category']} | {i['description']} (Цвет: {i['color']}, Стиль: {i['style']}, Сезон: {i['season']})"
+        for i in items
+    ])
     prompt = (
         f"Гардероб клиента:\n{wardrobe_text}\n\n"
-        f"Собери безупречный образ под повод: {occasion}. "
+        f"Собери безупречный образ в эстетике Quiet Luxury под повод: {occasion}.{weather_block}\n"
+        "Правила подбора:\n"
+        "1. Собери гармоничную базу (верх + низ, и при необходимости верхнюю одежду и обувь).\n"
+        "2. Если в гардеробе есть подходящие аксессуары (часы, цепочки, браслеты, ремни, очки, сумки), ОБЯЗАТЕЛЬНО включи их ID в образ и отдельно поясни в совете, почему именно эти часы/цепочка/аксессуар подходят под этот стиль и крой.\n"
         "Верни ТОЛЬКО валидный JSON:\n"
-        '{"selected_ids": [список числовых ID], '
-        '"advice": "лаконичный совет персонального стилиста на русском, как носить этот комплект"}'
+        '{"selected_ids": [список числовых ID выбранных вещей и аксессуаров], '
+        '"advice": "лаконичный, экспертный совет персонального стилиста на русском (укажи, как носить комплект, как он подходит под погоду и почему выбраны конкретные аксессуары)"}'
     )
 
     try:
         result = await ask_gemini_json(prompt)
         selected_ids = result.get("selected_ids", [])
         selected_items = [i for i in items if i["id"] in selected_ids]
-        return web.json_response({"items": selected_items, "advice": result.get("advice", "")})
+        return web.json_response({
+            "items": selected_items,
+            "advice": result.get("advice", ""),
+            "weather": weather_info
+        })
     except Exception:
         return web.json_response({"error": "Стилист сейчас занят. Нажмите кнопку еще раз."})
+
+async def api_delete_item(request):
+    data = await request.json()
+    user_id = int(data.get("user_id", 0))
+    item_id = int(data.get("item_id", 0))
+    if not user_id or not item_id:
+        return web.json_response({"error": "Неверные данные"}, status=400)
+    db.delete_item(user_id, item_id)
+    return web.json_response({"status": "ok"})
+
 
 
 async def api_create_invoice(request):
@@ -216,6 +267,8 @@ async def start_web_server():
     app.router.add_post("/api/upload", api_upload)
     app.router.add_post("/api/generate_look", api_generate_look)
     app.router.add_post("/api/create_invoice", api_create_invoice)
+    app.router.add_post("/api/delete_item", api_delete_item)
+
 
     runner = web.AppRunner(app)
     await runner.setup()
