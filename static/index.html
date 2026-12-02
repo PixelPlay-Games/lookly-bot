@@ -104,27 +104,21 @@
     </header>
     <!-- 0. ГЛАВНЫЙ ЭКРАН -->
     <main id="view-home" class="tab-view active">
-        <div class="ambient-hero">
-            <div class="hero-badge">LOOKLY • AI ATELIER</div>
-            <div class="hero-h">Ваш персональный цифровой гардероб</div>
-            <div class="hero-p">Оцифровывайте вещи в один клик и собирайте безупречные образы под погоду и событие.</div>
+              <div class="ambient-hero" style="padding:22px;background:linear-gradient(155deg, #1D1B18 0%, #111114 58%, #181613 100%);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                <span class="hero-badge" style="margin:0;">CURATED ATELIER</span>
+                <span id="hero-weather-chip" onclick="changeCity()" style="font-size:12px;font-weight:600;color:#E2CFAD;background:rgba(255,255,255,0.06);padding:5px 11px;border-radius:99px;cursor:pointer;">Могилёв • ...</span>
+            </div>
+            <div class="hero-h" style="font-size:26px;margin-bottom:6px;">Безупречный образ каждый день</div>
+            <div class="hero-p" style="font-size:13px;color:#A1A1AA;margin-bottom:16px;">Персональный подбор из вашего гардероба с учётом погоды и дресс-кода.</div>
+            
+            <!-- ЖИВОЕ ПРЕВЬЮ ВЕЩЕЙ ВНУТРИ HERO -->
+            <div id="hero-preview-strip" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;"></div>
+
             <button class="cta-btn" style="background:#E2CFAD;color:#09090B;" onclick="openTab('stylist')">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
-                <span>Подобрать образ сейчас</span>
+                <span>Подобрать образ</span>
             </button>
-        </div>
-
-        <div class="weather-card" onclick="changeCity()">
-            <div style="display:flex;align-items:center;gap:12px;">
-                <div class="bento-icon" style="margin:0;">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
-                </div>
-                <div>
-                    <div id="home-weather-temp" style="font-size:15px;font-weight:700;">Москва • Загрузка...</div>
-                    <div id="home-weather-tip" style="font-size:12px;color:var(--muted);">Нажмите, чтобы изменить город</div>
-                </div>
-            </div>
-            <span style="color:var(--muted);font-size:12px;">Изменить</span>
         </div>
 
         <div class="bento-grid">
@@ -330,25 +324,19 @@
             renderItems();
         }
 
-        async function updateHomeWeather(city) {
-            const tempEl = document.getElementById('home-weather-temp');
-            const tipEl = document.getElementById('home-weather-tip');
-            if (!tempEl) return;
-            tempEl.innerText = city + ' • Обновляем...';
+                async function updateHomeWeather(city) {
+            const chip = document.getElementById('hero-weather-chip');
+            if (!chip) return;
             try {
-                const geo = await (await fetch(`https://open-meteo.com{encodeURIComponent(city)}&count=1&language=ru`)).json();
-                if (!geo.results?.length) { tempEl.innerText = city; tipEl.innerText = 'Город не найден, нажмите чтобы изменить'; return; }
-                const { latitude, longitude, name } = geo.results[0];
-                const w = await (await fetch(`https://open-meteo.com{latitude}&longitude=${longitude}&current_weather=true`)).json();
-                const t = Math.round(w.current_weather.temperature);
-                const sign = t > 0 ? '+' : '';
-                tempEl.innerText = `${name} • ${sign}${t}°C`;
-                tipEl.innerText = t < 5 ? 'Прохладно — время многослойности и пальто' : t < 18 ? 'Свежо — отлично подойдёт тренч или жакет' : 'Тепло — лёгкие ткани и свободный силуэт';
+                const res = await fetch(`https://wttr.in{encodeURIComponent(city)}?format=j1`);
+                const d = await res.json();
+                const t = Number(d.current_condition[0].temp_C);
+                chip.innerText = `${city} • ${t > 0 ? '+' : ''}${t}°C`;
             } catch (e) {
-                tempEl.innerText = city;
-                tipEl.innerText = 'Нажмите, чтобы изменить город';
+                chip.innerText = `${city} • Изменить`;
             }
         }
+
 
         function changeCity() {
             const next = prompt('Введите ваш город:', document.getElementById('city-in').value || 'Москва');
@@ -380,6 +368,13 @@
             const grid = document.getElementById('items-grid');
             const list = cat === 'all' ? items : items.filter(i => i.category === cat);
             document.getElementById('cnt-all').innerText = items.length ? `(${items.length})` : '';
+                        const strip = document.getElementById('hero-preview-strip');
+            if (strip) {
+                strip.innerHTML = items.slice(0, 3).map(it =>
+                    `<div style="aspect-ratio:1/1;background:#F4F4F5;border-radius:14px;padding:6px;display:flex;align-items:center;justify-content:center;" onclick="openTab('wardrobe')"><img src="/api/photo/${it.file_id}" style="width:100%;height:100%;object-fit:contain;"></div>`
+                ).join('');
+            }
+
             if (!list.length) {
                 grid.innerHTML = '<div style="grid-column:span 2;text-align:center;color:var(--muted);font-size:13px;padding:48px 16px;">Здесь пока пусто. Нажмите «+» внизу, чтобы добавить первую вещь.</div>';
                 return;
