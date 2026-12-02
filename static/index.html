@@ -4,154 +4,119 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>LOOKLY</title>
-   <script>
-document.write('<script src="' + 'https://telegram.org' + '/js/telegram-web-app.js' + '"><\/script>');
-
-   </script>
-
-      <script>
-    document.write('<link rel="stylesheet" href="' + 'https://googleapis.com' + '/css2?family=Manrope:wght@400;500;600;700;800&display=swap' + '">');
-    </script>
-<style>
-    
-               .view { display: none; padding: 0 18px 24px; }
+    <script>document.write('<script src="' + 'https://telegram.org' + '/js/telegram-web-app.js' + '"><\/script>');</script>
+    <script>document.write('<link rel="stylesheet" href="' + 'https://googleapis.com' + '/css2?family=Manrope:wght@400;500;600;700;800&display=swap' + '">');</script>
+    <style>
+        :root { --bg: #F3F3F1; --card: #FFFFFF; --dark: #1C1E21; --ink: #141416; --muted: #86868B; --spring: cubic-bezier(0.22, 1, 0.36, 1); }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg); color: var(--ink); font-family: 'Manrope', -apple-system, sans-serif; min-height: 100vh; padding-bottom: 108px; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+        .view { display: none; padding: 0 18px 24px; }
         .view.active { display: block; animation: fadeUp 0.28s var(--spring); }
         @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
-        /* ВЕРХНИЙ БЛОК ВО ВСЮ ШИРИНУ ЭКРАНА С СКРУГЛЕНИЕМ ТОЛЬКО СНИЗУ */
-        .hero-shell {
-            position: relative; overflow: hidden;
-            margin: 0 -18px 16px -18px;
-            padding: 14px 20px 26px 20px;
-            background: #1C1E21;
-            color: #FFFFFF;
-            border-radius: 0 0 36px 36px;
-            box-shadow: 0 16px 34px rgba(28, 30, 33, 0.16);
-        }
-        .hero-top-row {
-            display: flex; align-items: center; justify-content: space-between;
-            margin-bottom: 22px; position: relative; z-index: 3;
-        }
-        .loc-pill {
-            display: inline-flex; align-items: center; gap: 6px;
-            background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(8px);
-            color: #FFFFFF; font-size: 12px; font-weight: 700;
-            padding: 7px 13px; border-radius: 99px; cursor: pointer;
-        }
-        .pro-tag {
-            font-size: 10px; font-weight: 800; letter-spacing: 1.2px;
-            padding: 7px 13px; border-radius: 99px;
-            background: #FFFFFF; color: #141416; border: none; cursor: pointer;
-        }
-        .hero-body {
-            position: relative; min-height: 156px;
-            display: flex; align-items: flex-end; justify-content: space-between;
-        }
+        .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 14px 0 10px; }
+        .hero-heading { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.15; margin: 4px 0 16px; color: var(--ink); }
+        .hero-shell { position: relative; overflow: hidden; margin: 0 -18px 16px -18px; padding: 14px 20px 26px 20px; background: var(--dark); color: #FFFFFF; border-radius: 0 0 36px 36px; box-shadow: 0 16px 34px rgba(28, 30, 33, 0.16); }
+        .hero-top-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; position: relative; z-index: 3; }
+        .loc-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.12); color: #FFF; font-size: 12px; font-weight: 700; padding: 7px 13px; border-radius: 99px; cursor: pointer; }
+        .loc-pill.light { background: var(--card); color: var(--ink); box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+        .pro-tag { font-size: 10px; font-weight: 800; letter-spacing: 1.2px; padding: 7px 13px; border-radius: 99px; background: #FFF; color: var(--ink); border: none; cursor: pointer; }
+        .pro-tag.dark { background: var(--dark); color: #FFF; }
+        .hero-body { position: relative; min-height: 152px; display: flex; align-items: flex-end; justify-content: space-between; }
         .hero-left { position: relative; z-index: 2; max-width: 62%; }
-        .hero-pill-btn {
-            display: inline-flex; align-items: center; justify-content: center;
-            background: #FFFFFF; color: #141416;
-            font-size: 13px; font-weight: 800; padding: 12px 24px; border-radius: 99px;
-            border: none; cursor: pointer; margin-top: 18px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-            transition: transform 0.2s var(--spring);
-        }
+        .hero-pill-btn { display: inline-flex; align-items: center; justify-content: center; background: #FFF; color: var(--ink); font-size: 13px; font-weight: 800; padding: 12px 24px; border-radius: 99px; border: none; cursor: pointer; margin-top: 18px; box-shadow: 0 8px 20px rgba(0,0,0,0.25); transition: transform 0.2s var(--spring); }
         .hero-pill-btn:active { transform: scale(0.95); }
-        .hero-right-img {
-            position: absolute; right: -6px; bottom: -26px; width: 44%; height: 118%;
-            object-fit: contain; pointer-events: none; z-index: 1;
-            filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.4));
-        }
-
-
-</style>
-
-
-
-
+        .hero-right-img { position: absolute; right: -6px; bottom: -26px; width: 44%; height: 118%; object-fit: contain; pointer-events: none; z-index: 1; filter: drop-shadow(0 12px 22px rgba(0,0,0,0.4)); }
+        .tri-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 22px; }
+        .tri-card { background: var(--card); color: var(--ink); border-radius: 20px; padding: 14px 12px; display: flex; flex-direction: column; justify-content: space-between; min-height: 114px; box-shadow: 0 4px 16px rgba(0,0,0,0.03); cursor: pointer; transition: transform 0.2s var(--spring); }
+        .tri-card:active { transform: scale(0.96); }
+        .tri-card.dark { background: var(--dark); color: #FFF; box-shadow: 0 8px 20px rgba(28,30,33,0.14); }
+        .tri-icon { width: 32px; height: 32px; border-radius: 10px; background: rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+        .tri-card.dark .tri-icon { background: rgba(255,255,255,0.12); }
+        .tri-title { font-size: 13px; font-weight: 800; letter-spacing: -0.2px; }
+        .tri-sub { font-size: 10px; font-weight: 500; color: var(--muted); margin-top: 3px; line-height: 1.25; }
+        .tri-card.dark .tri-sub { color: rgba(255,255,255,0.65); }
+        .cat-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 14px; scrollbar-width: none; }
+        .cat-strip::-webkit-scrollbar { display: none; }
+        .cat-box { padding: 8px 15px; background: var(--card); border-radius: 99px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.02); transition: all 0.2s var(--spring); }
+        .cat-box.active { background: var(--dark); color: #FFF; }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .item-tile { background: var(--card); border-radius: 22px; padding: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.03); display: flex; flex-direction: column; gap: 8px; animation: popIn 0.28s var(--spring) backwards; }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+        .tile-media { width: 100%; aspect-ratio: 3/4; background: #F7F7F6; border-radius: 15px; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .tile-media img { width: 100%; height: 100%; object-fit: contain; padding: 10px; }
+        .tile-del { position: absolute; top: 7px; right: 7px; width: 24px; height: 24px; border-radius: 50%; background: rgba(0,0,0,0.06); border: none; color: var(--ink); font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .tile-badge { position: absolute; bottom: 7px; left: 7px; background: rgba(255,255,255,0.92); padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; color: var(--ink); }
+        .tile-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; color: var(--ink); }
+        .tile-meta { font-size: 11px; font-weight: 600; color: var(--muted); padding: 0 2px 2px; margin-top: -5px; }
+        .search-fake { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: 16px; padding: 13px 16px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+        .lux-dark-box { background: var(--dark); color: #FFF; border-radius: 24px; padding: 22px; box-shadow: 0 14px 30px rgba(28,30,33,0.16); }
+        .lux-kicker { font-size: 10px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: rgba(255,255,255,0.55); }
+        .occ-card { background: var(--card); border-radius: 18px; padding: 16px; min-height: 90px; cursor: pointer; color: var(--ink); display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 4px 14px rgba(0,0,0,0.03); transition: all 0.2s var(--spring); }
+        .occ-card:active { transform: scale(0.97); }
+        .occ-card.selected { background: var(--dark); color: #FFF; }
+        .occ-title { font-size: 15px; font-weight: 800; }
+        .occ-sub { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 3px; }
+        .occ-card.selected .occ-sub { color: rgba(255,255,255,0.65); }
+        .occ-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(0,0,0,0.12); }
+        .occ-card.selected .occ-dot { background: #FFF; }
+        .btn-dark { width: 100%; padding: 16px; border-radius: 99px; border: none; background: var(--dark); color: #FFF; font-size: 14px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 8px 20px rgba(28,30,33,0.16); }
+        .btn-dark:active { transform: scale(0.97); }
+        .float-dock { position: fixed; bottom: 18px; left: 16px; right: 16px; height: 64px; background: var(--dark); border-radius: 32px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; z-index: 100; box-shadow: 0 16px 36px rgba(28,30,33,0.25); }
+        .dock-tab { height: 48px; padding: 0 14px; border-radius: 24px; display: flex; align-items: center; justify-content: center; gap: 7px; color: rgba(255,255,255,0.55); font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.25s var(--spring); }
+        .dock-tab span { display: none; }
+        .dock-tab.active { background: #FFF; color: var(--ink); padding: 0 18px; }
+        .dock-tab.active span { display: inline; }
+        #loader { position: fixed; inset: 0; background: rgba(243,243,241,0.9); backdrop-filter: blur(12px); z-index: 999; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--ink); }
+        #loader.show { display: flex; }
+        .spinner { width: 32px; height: 32px; border: 3px solid rgba(0,0,0,0.1); border-top-color: var(--dark); border-radius: 50%; animation: rot 0.7s linear infinite; }
+        @keyframes rot { to { transform: rotate(360deg); } }
+    </style>
 </head>
-
-
-   <body>
- 
-       <body>
+<body>
     <div id="loader">
         <div class="spinner"></div>
         <div id="loader-text" style="font-size:14px;font-weight:700;">Анализируем...</div>
     </div>
 
-    <div class="top-bar">
-        <div class="loc-pill" onclick="changeCity()">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10z"/><circle cx="12" cy="11" r="2.5"/></svg>
-            <span id="top-weather">Могилёв • ...</span>
-        </div>
-        <div class="pro-tag" id="tier-pill" onclick="openView('pro')">FREE</div>
-    </div>
-
-           <main id="view-home" class="view active">
+    <main id="view-home" class="view active">
         <input type="file" id="file-in" accept="image/*" style="display:none">
-
-        <!-- ВЕРХНИЙ БЛОК ВО ВСЮ ШИРИНУ ЭКРАНА КАК НА РЕФЕРЕНСЕ -->
         <div class="hero-shell">
             <div class="hero-top-row">
                 <div class="loc-pill" onclick="changeCity()">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10z"/><circle cx="12" cy="11" r="2.5"/></svg>
                     <span id="top-weather">Могилёв</span>
                 </div>
-                <div class="pro-tag" id="tier-pill" onclick="openView('pro')">PRIVÉ PRO</div>
+                <div class="pro-tag" id="tier-pill" onclick="openView('pro')">FREE</div>
             </div>
-
             <div class="hero-body">
                 <div class="hero-left">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" style="margin-bottom:10px;"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
-                    <div style="font-size:24px;font-weight:800;line-height:1.15;letter-spacing:-0.5px;color:#FFFFFF;">
-                        Образ дня<br>от ИИ-стилиста
-                    </div>
-                    <div style="font-size:12px;font-weight:500;color:rgba(255,255,255,0.65);margin-top:6px;">
-                        <span id="hero-cnt">0</span> вещей • Подбор по погоде
-                    </div>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2" style="margin-bottom:10px;"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
+                    <div style="font-size:24px;font-weight:800;line-height:1.15;letter-spacing:-0.5px;color:#FFF;">Образ дня<br>от ИИ-стилиста</div>
+                    <div style="font-size:12px;font-weight:500;color:rgba(255,255,255,0.65);margin-top:6px;"><span id="hero-cnt">0</span> вещей • Подбор по погоде</div>
                     <button class="hero-pill-btn" onclick="openView('stylist')">Собрать лук</button>
                 </div>
                 <img id="hero-preview-img" class="hero-right-img" style="display:none;" alt="">
             </div>
         </div>
 
-
-        <!-- 3 КВАДРАТНЫЕ КАРТОЧКИ: 1-Я ТЁМНАЯ, 2-Я И 3-Я БЕЛЫЕ (КАК НА РЕФЕРЕНСЕ) -->
         <div class="tri-grid">
             <label for="file-in" class="tri-card dark">
-                <div class="tri-icon">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-                </div>
-                <div>
-                    <div class="tri-title">Добавить</div>
-                    <div class="tri-sub">Загрузить новую вещь</div>
-                </div>
+                <div class="tri-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></div>
+                <div><div class="tri-title">Добавить</div><div class="tri-sub">Загрузить новую вещь</div></div>
             </label>
             <div class="tri-card" onclick="openView('stylist')">
-                <div class="tri-icon">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#141416" stroke-width="2.2"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
-                </div>
-                <div>
-                    <div class="tri-title">Капсула</div>
-                    <div class="tri-sub">Аудит и сет на 5 дней</div>
-                </div>
+                <div class="tri-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#141416" stroke-width="2.2"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg></div>
+                <div><div class="tri-title">Капсула</div><div class="tri-sub">Аудит и сет на 5 дней</div></div>
             </div>
             <div class="tri-card" onclick="openView('looks')">
-                <div class="tri-icon">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#141416" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-                </div>
-                <div>
-                    <div class="tri-title">Лукбук</div>
-                    <div class="tri-sub">Сохранённые образы</div>
-                </div>
+                <div class="tri-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#141416" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+                <div><div class="tri-title">Лукбук</div><div class="tri-sub">Сохранённые образы</div></div>
             </div>
         </div>
 
-        <!-- ЗАГОЛОВОК СЕКЦИИ И БЕЛЫЕ КАРТОЧКИ ГАРДЕРОБА -->
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
             <div style="font-size:17px;font-weight:800;letter-spacing:-0.3px;">Мой гардероб</div>
-            <span id="cnt-all" style="font-size:11px;font-weight:800;background:var(--dark);color:#FFFFFF;padding:3px 9px;border-radius:99px;">0</span>
+            <span id="cnt-all" style="font-size:11px;font-weight:800;background:var(--dark);color:#FFF;padding:3px 9px;border-radius:99px;">0</span>
         </div>
 
         <div class="cat-strip" id="cat-strip">
@@ -162,142 +127,80 @@ document.write('<script src="' + 'https://telegram.org' + '/js/telegram-web-app.
             <div class="cat-box" data-cat="shoes">Обувь</div>
             <div class="cat-box" data-cat="accessories">Детали</div>
         </div>
-
         <div class="grid-2" id="items-grid"></div>
     </main>
-
-
-
-    <!-- 2. ИИ-СТИЛИСТ -->
-    <main id="view-stylist" class="view">
-        <div class="hero-heading" style="font-size:24px;">Стилист</div>
-                <div class="grid-2" style="margin-bottom:14px;">
-            <div class="occ-card occ-casual selected" data-occ="casual">
-                <div class="occ-dot"></div>
-                <div><div class="occ-title">На каждый день</div><div class="occ-sub">Город и прогулки</div></div>
-                <svg class="occ-art" viewBox="0 0 64 64" fill="none" stroke="#111113" stroke-width="2.5"><circle cx="32" cy="32" r="14"/><path d="M32 8v6M32 50v6M8 32h6M50 32h6M15 15l4 4M45 45l4 4M49 15l-4 4M19 45l-4 4"/></svg>
-            </div>
-            <div class="occ-card occ-business" data-occ="business">
-                <div class="occ-dot"></div>
-                <div><div class="occ-title">В офис</div><div class="occ-sub">Деловой стиль</div></div>
-                <svg class="occ-art" viewBox="0 0 64 64" fill="none" stroke="#111113" stroke-width="2.5"><rect x="12" y="20" width="40" height="30" rx="6"/><path d="M24 20v-4a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4M12 33h40"/></svg>
-            </div>
-            <div class="occ-card occ-evening" data-occ="evening">
-                <div class="occ-dot"></div>
-                <div><div class="occ-title">На вечер</div><div class="occ-sub">Ужин и выход</div></div>
-                <svg class="occ-art" viewBox="0 0 64 64" fill="none" stroke="#111113" stroke-width="2.5"><path d="M32 10l4.5 13.5L50 28l-13.5 4.5L32 46l-4.5-13.5L14 28l13.5-4.5L32 10z"/><circle cx="48" cy="14" r="3"/></svg>
-            </div>
-            <div class="occ-card occ-travel" data-occ="travel">
-                <div class="occ-dot"></div>
-                <div><div class="occ-title">В дорогу</div><div class="occ-sub">Комфорт в пути</div></div>
-                <svg class="occ-art" viewBox="0 0 64 64" fill="none" stroke="#111113" stroke-width="2.5"><circle cx="32" cy="32" r="20"/><ellipse cx="32" cy="32" rx="9" ry="20"/><path d="M12 32h40"/></svg>
-            </div>
-            <div class="occ-card occ-sport" data-occ="sport">
-                <div class="occ-dot"></div>
-                <div><div class="occ-title">Спорт</div><div class="occ-sub">Зал и активность</div></div>
-                <svg class="occ-art" viewBox="0 0 64 64" fill="none" stroke="#111113" stroke-width="2.5"><path d="M10 36h10l6-14 10 24 6-10h12"/></svg>
-            </div>
-            <div class="occ-card occ-date" data-occ="date">
-                <div class="occ-dot"></div>
-                <div><div class="occ-title">На свидание</div><div class="occ-sub">Романтика и акценты</div></div>
-                <svg class="occ-art" viewBox="0 0 64 64" fill="none" stroke="#E85D3F" stroke-width="2.5"><path d="M32 50S14 38.5 14 25a10 10 0 0 1 18-6 10 10 0 0 1 18 6c0 13.5-18 25-18 25z"/></svg>
-            </div>
+       <main id="view-stylist" class="view">
+        <div class="top-bar">
+            <div class="loc-pill light" onclick="changeCity()"><span id="top-weather-2">Могилёв</span></div>
+            <div class="pro-tag dark" onclick="openView('pro')">PRIVÉ</div>
         </div>
-
-
-        <div class="search-fake" style="cursor:text;padding:12px 16px;">
-            <input type="text" id="city-in" value="Могилев" placeholder="Ваш город" style="border:none;background:transparent;width:100%;font-size:14px;font-weight:600;outline:none;color:var(--ink);">
+        <div class="hero-heading">Стилист</div>
+        <div class="grid-2" style="margin-bottom:14px;">
+            <div class="occ-card selected" data-occ="casual"><div class="occ-dot"></div><div><div class="occ-title">На каждый день</div><div class="occ-sub">Город и прогулки</div></div></div>
+            <div class="occ-card" data-occ="business"><div class="occ-dot"></div><div><div class="occ-title">В офис</div><div class="occ-sub">Деловой стиль</div></div></div>
+            <div class="occ-card" data-occ="evening"><div class="occ-dot"></div><div><div class="occ-title">На вечер</div><div class="occ-sub">Ужин и выход</div></div></div>
+            <div class="occ-card" data-occ="travel"><div class="occ-dot"></div><div><div class="occ-title">В дорогу</div><div class="occ-sub">Комфорт в пути</div></div></div>
+            <div class="occ-card" data-occ="sport"><div class="occ-dot"></div><div><div class="occ-title">Спорт</div><div class="occ-sub">Зал и активность</div></div></div>
+            <div class="occ-card" data-occ="date"><div class="occ-dot"></div><div><div class="occ-title">На свидание</div><div class="occ-sub">Романтика и акценты</div></div></div>
         </div>
-
+        <div class="search-fake" style="padding:13px 16px;">
+            <input type="text" id="city-in" value="Могилев" placeholder="Ваш город" style="border:none;background:transparent;width:100%;font-size:14px;font-weight:700;outline:none;color:var(--ink);">
+        </div>
         <button class="btn-dark" id="gen-btn">Собрать образ</button>
-
-        <div id="res-box" style="display:none;margin-top:18px;background:var(--card);border-radius:24px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,0.04);">
+        <div id="res-box" style="display:none;margin-top:18px;background:var(--card);border-radius:24px;padding:16px;">
             <div id="res-weather" style="display:none;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:12px;"></div>
             <div class="grid-2" id="res-grid" style="margin-bottom:12px;"></div>
-            <div id="res-advice" style="font-size:13px;line-height:1.5;color:#3A3A3C;padding-top:12px;border-top:1px solid var(--border);margin-bottom:14px;"></div>
-            <button class="btn-dark" id="save-btn" style="background:var(--soft);color:var(--ink);box-shadow:none;">Сохранить в лукбук</button>
+            <div id="res-advice" style="font-size:13px;line-height:1.55;padding-top:12px;border-top:1px solid rgba(0,0,0,0.06);margin-bottom:14px;"></div>
+            <button class="btn-dark" id="save-btn" style="background:#EFECE6;color:var(--ink);box-shadow:none;">Сохранить в лукбук</button>
         </div>
-
         <div style="margin-top:20px;background:var(--card);border-radius:24px;padding:16px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-                <span style="font-size:14px;font-weight:800;">Аудит гардероба</span>
-                <span style="font-size:10px;font-weight:800;padding:3px 8px;border-radius:6px;background:var(--ink);color:#FFF;">PRO</span>
-            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><span style="font-size:14px;font-weight:800;">Аудит гардероба</span><span style="font-size:10px;font-weight:800;padding:4px 9px;border-radius:99px;background:var(--dark);color:#FFF;">PRIVÉ</span></div>
             <div class="grid-2">
-                <div class="occ-card" id="audit-buy-btn" style="background:var(--bg);padding:14px;box-shadow:none;"><div style="font-size:13px;font-weight:700;">Что докупить</div><div style="font-size:11px;color:var(--muted);">Базовый список</div></div>
-                <div class="occ-card" id="audit-cap-btn" style="background:var(--bg);padding:14px;box-shadow:none;"><div style="font-size:13px;font-weight:700;">Капсула 5 дней</div><div style="font-size:11px;color:var(--muted);">На неделю</div></div>
+                <div class="occ-card" id="audit-buy-btn" style="background:var(--bg);padding:14px;min-height:auto;"><div style="font-size:13px;font-weight:800;">Что докупить</div><div style="font-size:11px;color:var(--muted);">Базовый список</div></div>
+                <div class="occ-card" id="audit-cap-btn" style="background:var(--bg);padding:14px;min-height:auto;"><div style="font-size:13px;font-weight:800;">Капсула 5 дней</div><div style="font-size:11px;color:var(--muted);">На неделю</div></div>
             </div>
-            <div id="audit-box" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">
-                <div id="audit-h" style="font-size:14px;font-weight:800;margin-bottom:6px;"></div>
-                <div id="audit-p" style="font-size:13px;line-height:1.5;color:#3A3A3C;white-space:pre-line;"></div>
-            </div>
+            <div id="audit-box" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid rgba(0,0,0,0.06);"><div id="audit-h" style="font-size:14px;font-weight:800;margin-bottom:6px;"></div><div id="audit-p" style="font-size:13px;line-height:1.55;white-space:pre-line;"></div></div>
         </div>
     </main>
-
-    <!-- 3. ЛУКБУК -->
     <main id="view-looks" class="view">
-        <div class="hero-heading" style="font-size:24px;">Лукбук</div>
+        <div class="top-bar"><span style="font-size:12px;font-weight:700;color:var(--muted);">LOOKLY STUDIO</span></div>
+        <div class="hero-heading">Лукбук</div>
         <div id="looks-container"></div>
     </main>
 
-    <!-- 4. КЛУБ PRIVÉ -->
-         <div class="lux-dark-box" style="border-radius:24px;padding:24px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                <span class="lux-kicker" style="letter-spacing:2px;">LIFETIME ACCESS</span>
-                <span style="font-size:12px;font-weight:800;letter-spacing:1px;color:#C8AA6F;">PRIVÉ GOLD</span>
+    <main id="view-pro" class="view">
+        <div class="top-bar"><span style="font-size:12px;font-weight:700;color:var(--muted);">MEMBERSHIP</span></div>
+        <div class="hero-heading">LOOKLY Privé</div>
+        <div class="lux-dark-box">
+            <div class="lux-kicker" style="margin-bottom:6px;">LIFETIME ACCESS</div>
+            <div style="font-size:24px;font-weight:800;margin-bottom:16px;">Клубная карта</div>
+            <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;color:rgba(255,255,255,0.8);margin-bottom:22px;">
+                <div>✓ Безлимитный гардероб и лукбук</div>
+                <div>✓ Персональный шопинг-аудит</div>
+                <div>✓ Готовая капсула на 5 дней</div>
+                <div>✓ Рекомендации по аксессуарам</div>
             </div>
-            <div style="font-size:24px;font-weight:800;margin-bottom:16px;color:#F2ECDD;">Клубная карта</div>
-            <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;color:#E3D5BB;margin-bottom:22px;">
-                <div><span style="color:#C8AA6F;margin-right:6px;">◆</span> Безлимитный гардероб и лукбук</div>
-                <div><span style="color:#C8AA6F;margin-right:6px;">◆</span> Персональный шопинг-аудит</div>
-                <div><span style="color:#C8AA6F;margin-right:6px;">◆</span> Готовая капсула на 5 дней</div>
-                <div><span style="color:#C8AA6F;margin-right:6px;">◆</span> Рекомендации по аксессуарам</div>
-            </div>
-            <button class="btn-dark" id="pro-buy-btn">Активировать • 150 ★</button>
+            <button class="btn-dark" id="pro-buy-btn" style="background:#FFF;color:var(--ink);box-shadow:none;">Активировать • 150 ★</button>
         </div>
-
-
     </main>
 
-    <!-- ПЛАВАЮЩИЙ ДОК-БАР КАК НА РЕФЕРЕНСЕ -->
     <nav class="float-dock">
-        <div class="dock-tab active" data-view="home">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-            <span>Гардероб</span>
-        </div>
-        <div class="dock-tab" data-view="stylist">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
-            <span>Стилист</span>
-        </div>
-        <div class="dock-tab" data-view="looks">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-            <span>Лукбук</span>
-        </div>
-        <div class="dock-tab" data-view="pro">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg>
-            <span>Privé</span>
-        </div>
-        </nav>
-
+        <div class="dock-tab active" data-view="home"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Гардероб</span></div>
+        <div class="dock-tab" data-view="stylist"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg><span>Стилист</span></div>
+        <div class="dock-tab" data-view="looks"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Лукбук</span></div>
+        <div class="dock-tab" data-view="pro"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg><span>Privé</span></div>
+    </nav>
     <script>
         const tg = window.Telegram?.WebApp || null;
-        if (tg) {
-            tg.ready(); tg.expand();
-             try { tg.setHeaderColor('#1C1E21'); tg.setBackgroundColor('#F3F3F1'); } catch (e) {}
-
-        }
-
+        if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#1C1E21'); tg.setBackgroundColor('#F3F3F1'); } catch (e) {} }
         const haptic = (s = 'light') => { try { tg?.HapticFeedback?.impactOccurred(s); } catch (e) {} };
         const notify = (m) => tg?.showAlert ? tg.showAlert(m) : alert(m);
         const cleanTxt = (t) => (t || '').replace(/\s*\(ID:\s*\d+\)/gi, '');
 
         let userId = Number(new URLSearchParams(window.location.search).get('uid')) || 0;
         if (tg?.initDataUnsafe?.user?.id) userId = tg.initDataUnsafe.user.id;
-        else if (tg?.initData) {
-            try { userId = JSON.parse(new URLSearchParams(tg.initData).get('user') || '{}').id || 0; } catch (e) {}
-        }
-        if (userId) localStorage.setItem('lookly_uid', userId);
-        else userId = Number(localStorage.getItem('lookly_uid')) || 0;
+        else if (tg?.initData) { try { userId = JSON.parse(new URLSearchParams(tg.initData).get('user') || '{}').id || 0; } catch (e) {} }
+        if (userId) localStorage.setItem('lookly_uid', userId); else userId = Number(localStorage.getItem('lookly_uid')) || 0;
 
         let occ = 'casual', cat = 'all', items = [], curLook = null;
         const savedCity = localStorage.getItem('lookly_city') || 'Могилев';
@@ -309,200 +212,95 @@ document.write('<script src="' + 'https://telegram.org' + '/js/telegram-web-app.
             document.querySelectorAll('.dock-tab').forEach(b => b.classList.remove('active'));
             document.getElementById('view-' + name).classList.add('active');
             document.querySelector(`[data-view="${name}"]`).classList.add('active');
+            try { tg?.setHeaderColor(name === 'home' ? '#1C1E21' : '#F3F3F1'); } catch (e) {}
             if (name === 'looks') loadLooks();
         }
         document.querySelectorAll('.dock-tab').forEach(b => b.addEventListener('click', () => openView(b.dataset.view)));
-
-        document.querySelectorAll('.cat-box').forEach(c => c.addEventListener('click', () => {
-            haptic('light');
-            document.querySelectorAll('.cat-box').forEach(x => x.classList.remove('active'));
-            c.classList.add('active');
-            cat = c.dataset.cat;
-            renderItems();
-        }));
-
-        document.querySelectorAll('.occ-card[data-occ]').forEach(c => c.addEventListener('click', () => {
-            haptic('light');
-            document.querySelectorAll('.occ-card[data-occ]').forEach(x => x.classList.remove('selected'));
-            c.classList.add('selected');
-            occ = c.dataset.occ;
-        }));
-                async function updateWeather(city) {
-            const el = document.getElementById('top-weather');
-            el.innerText = city;
+        document.querySelectorAll('.cat-box').forEach(c => c.addEventListener('click', () => { haptic('light'); document.querySelectorAll('.cat-box').forEach(x => x.classList.remove('active')); c.classList.add('active'); cat = c.dataset.cat; renderItems(); }));
+        document.querySelectorAll('.occ-card[data-occ]').forEach(c => c.addEventListener('click', () => { haptic('light'); document.querySelectorAll('.occ-card[data-occ]').forEach(x => x.classList.remove('selected')); c.classList.add('selected'); occ = c.dataset.occ; }));
+        async function updateWeather(city) {
+            const el1 = document.getElementById('top-weather'), el2 = document.getElementById('top-weather-2');
+            if (el1) el1.innerText = city; if (el2) el2.innerText = city;
             try {
-                const geo = await (await fetch(`https://open-meteo.com{encodeURIComponent(city)}&count=1&language=ru`)).json();
+                const geo = await (await fetch('https://open-meteo.com' + '/v1/search?name=' + encodeURIComponent(city) + '&count=1&language=ru')).json();
                 if (!geo.results?.length) return;
                 const { latitude, longitude, name } = geo.results[0];
-                const w = await (await fetch(`https://open-meteo.com{latitude}&longitude=${longitude}&current_weather=true`)).json();
-                const t = Math.round(w.current_weather.temperature);
-                el.innerText = `${name} • ${t > 0 ? '+' : ''}${t}°C`;
+                const w = await (await fetch('https://open-meteo.com' + '/v1/forecast?latitude=' + latitude + '&longitude=' + longitude + '&current_weather=true')).json();
+                const t = Math.round(w.current_weather.temperature), txt = `${name} • ${t > 0 ? '+' : ''}${t}°C`;
+                if (el1) el1.innerText = txt; if (el2) el2.innerText = txt;
             } catch (e) {}
         }
-
-
         function changeCity() {
             const next = prompt('Введите ваш город:', document.getElementById('city-in').value || 'Могилев');
-            if (next && next.trim()) {
-                const c = next.trim();
-                localStorage.setItem('lookly_city', c);
-                document.getElementById('city-in').value = c;
-                updateWeather(c);
-            }
+            if (next && next.trim()) { const c = next.trim(); localStorage.setItem('lookly_city', c); document.getElementById('city-in').value = c; updateWeather(c); }
         }
-
         function renderItems() {
-            const grid = document.getElementById('items-grid');
-            const list = cat === 'all' ? items : items.filter(i => i.category === cat);
+            const grid = document.getElementById('items-grid'), list = cat === 'all' ? items : items.filter(i => i.category === cat);
             document.getElementById('cnt-all').innerText = items.length;
-            if (!list.length) {
-                grid.innerHTML = '<div style="grid-column:span 2;text-align:center;color:var(--muted);font-size:13px;padding:40px 16px;">В этой категории пока пусто</div>';
-                return;
-            }
-            grid.innerHTML = list.map((it, idx) => `
-                <div class="item-tile" style="animation-delay:${idx * 0.03}s">
-                    <div class="tile-media">
-                        <span class="tile-badge">${it.style || 'Base'}</span>
-                        <button class="tile-del" onclick="delItem(${it.id}, event)">✕</button>
-                        <img src="/api/photo/${it.file_id}" loading="lazy">
-                    </div>
-                    <div class="tile-name">${it.description}</div>
-                    <div class="tile-meta">${it.color} • ${it.season}</div>
-                </div>`).join('');
+            const hc = document.getElementById('hero-cnt'); if (hc) hc.innerText = items.length;
+            const hi = document.getElementById('hero-preview-img');
+            if (hi) { if (items.length) { hi.src = '/api/photo/' + items[0].file_id; hi.style.display = 'block'; } else hi.style.display = 'none'; }
+            if (!list.length) { grid.innerHTML = '<div style="grid-column:span 2;text-align:center;color:var(--muted);font-size:13px;padding:40px 16px;">В этой категории пока пусто</div>'; return; }
+            grid.innerHTML = list.map((it, idx) => `<div class="item-tile" style="animation-delay:${idx * 0.03}s"><div class="tile-media"><span class="tile-badge">${it.style || 'Base'}</span><button class="tile-del" onclick="delItem(${it.id}, event)">✕</button><img src="/api/photo/${it.file_id}" loading="lazy"></div><div class="tile-name">${it.description}</div><div class="tile-meta">${it.color} • ${it.season}</div></div>`).join('');
         }
-
-        async function delItem(id, e) {
-            e.stopPropagation(); haptic('medium');
-            if (!confirm('Удалить вещь?')) return;
-            await fetch('/api/delete_item', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId, item_id: id }) });
-            items = items.filter(i => i.id !== id);
-            renderItems();
-        }
-
+        async function delItem(id, e) { e.stopPropagation(); haptic('medium'); if (!confirm('Удалить вещь?')) return; await fetch('/api/delete_item', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId, item_id: id }) }); items = items.filter(i => i.id !== id); renderItems(); }
         async function loadWardrobe() {
             try {
-                const res = await fetch('/api/wardrobe?user_id=' + userId);
-                const data = await res.json();
-                if (data.is_pro) {
-                    document.getElementById('tier-pill').innerText = 'PRIVÉ PRO';
-                    const b = document.getElementById('pro-buy-btn');
-                    if (b) { b.innerText = 'Карта активна'; b.disabled = true; }
-                }
-                items = data.items || [];
-                renderItems();
+                const data = await (await fetch('/api/wardrobe?user_id=' + userId)).json();
+                if (data.is_pro) { document.getElementById('tier-pill').innerText = 'PRIVÉ PRO'; const b = document.getElementById('pro-buy-btn'); if (b) { b.innerText = 'Карта активна'; b.disabled = true; } }
+                items = data.items || []; renderItems();
             } catch (e) {}
         }
-
         document.getElementById('file-in').addEventListener('change', async (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const ld = document.getElementById('loader');
-            document.getElementById('loader-text').innerText = 'Оцифровываем...';
-            ld.classList.add('show');
+            const file = e.target.files[0]; if (!file) return;
+            const ld = document.getElementById('loader'); document.getElementById('loader-text').innerText = 'Оцифровываем...'; ld.classList.add('show');
             try {
-                const b64 = await new Promise(r => {
-                    const img = new Image();
-                    img.onload = () => {
-                        const c = document.createElement('canvas'), max = 650;
-                        let w = img.width, h = img.height;
-                        if (w > max || h > max) { if (w > h) { h = Math.round(h * max / w); w = max; } else { w = Math.round(w * max / h); h = max; } }
-                        c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
-                        r(c.toDataURL('image/jpeg', 0.8));
-                    };
-                    img.src = URL.createObjectURL(file);
-                });
-                const res = await fetch('/api/upload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId, image_base64: b64 }) });
-                const d = await res.json();
-                ld.classList.remove('show');
-                if (d.error) notify(d.error); else { haptic('medium'); loadWardrobe(); }
+                const b64 = await new Promise(r => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'), max = 650; let w = img.width, h = img.height; if (w > max || h > max) { if (w > h) { h = Math.round(h * max / w); w = max; } else { w = Math.round(w * max / h); h = max; } } c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h); r(c.toDataURL('image/jpeg', 0.8)); }; img.src = URL.createObjectURL(file); });
+                const d = await (await fetch('/api/upload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId, image_base64: b64 }) })).json();
+                ld.classList.remove('show'); if (d.error) notify(d.error); else { haptic('medium'); loadWardrobe(); }
             } catch (err) { ld.classList.remove('show'); notify('Ошибка загрузки'); }
             e.target.value = '';
         });
         document.getElementById('gen-btn').addEventListener('click', async () => {
-            haptic('medium');
-            const city = document.getElementById('city-in').value.trim();
-            if (city) { localStorage.setItem('lookly_city', city); updateWeather(city); }
-            const ld = document.getElementById('loader');
-            document.getElementById('loader-text').innerText = 'Подбираем образ...';
-            ld.classList.add('show');
+            haptic('medium'); const city = document.getElementById('city-in').value.trim(); if (city) { localStorage.setItem('lookly_city', city); updateWeather(city); }
+            const ld = document.getElementById('loader'); document.getElementById('loader-text').innerText = 'Подбираем образ...'; ld.classList.add('show');
             try {
-                const res = await fetch('/api/generate_look', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId, occasion: occ, city }) });
-                const d = await res.json();
-                ld.classList.remove('show');
-                if (d.error) return notify(d.error);
-                const wb = document.getElementById('res-weather');
-                if (d.weather) { wb.innerText = '🌤 ' + d.weather; wb.style.display = 'block'; } else wb.style.display = 'none';
-                document.getElementById('res-grid').innerHTML = (d.items || []).map(it => `
-                    <div class="item-tile" style="background:var(--bg);box-shadow:none;"><div class="tile-media" style="aspect-ratio:1/1;"><img src="/api/photo/${it.file_id}"></div>
-                    <div class="tile-name">${it.description}</div></div>`).join('');
-                document.getElementById('res-advice').innerText = cleanTxt(d.advice);
-                curLook = { occasion: occ, advice: cleanTxt(d.advice), items: d.items };
-                document.getElementById('res-box').style.display = 'block';
+                const d = await (await fetch('/api/generate_look', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId, occasion: occ, city }) })).json();
+                ld.classList.remove('show'); if (d.error) return notify(d.error);
+                const wb = document.getElementById('res-weather'); if (d.weather) { wb.innerText = '🌤 ' + d.weather; wb.style.display = 'block'; } else wb.style.display = 'none';
+                document.getElementById('res-grid').innerHTML = (d.items || []).map(it => `<div class="item-tile" style="background:var(--bg);box-shadow:none;"><div class="tile-media" style="aspect-ratio:1/1;"><img src="/api/photo/${it.file_id}"></div><div class="tile-name">${it.description}</div></div>`).join('');
+                document.getElementById('res-advice').innerText = cleanTxt(d.advice); curLook = { occasion: occ, advice: cleanTxt(d.advice), items: d.items }; document.getElementById('res-box').style.display = 'block';
             } catch (e) { ld.classList.remove('show'); notify('Ошибка генерации'); }
         });
-
         document.getElementById('save-btn').addEventListener('click', async () => {
             if (!curLook) return; haptic('light');
-            const res = await fetch('/api/save_look', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId, ...curLook }) });
-            const d = await res.json();
+            const d = await (await fetch('/api/save_look', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId, ...curLook }) })).json();
             notify(d.status === 'ok' ? 'Сохранено в Лукбук' : (d.error || 'Ошибка'));
         });
-
         async function loadLooks() {
-            const box = document.getElementById('looks-container');
-            box.innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;padding:32px;">Загрузка...</div>';
+            const box = document.getElementById('looks-container'); box.innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;padding:32px;">Загрузка...</div>';
             try {
-                const res = await fetch('/api/looks?user_id=' + userId);
-                const d = await res.json();
-                const list = d.looks || [];
+                const list = (await (await fetch('/api/looks?user_id=' + userId)).json()).looks || [];
                 if (!list.length) { box.innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;padding:48px 16px;">Ваш лукбук пока пуст</div>'; return; }
-                box.innerHTML = list.map(lk => `
-                    <div style="background:var(--card);border-radius:24px;padding:16px;margin-bottom:14px;position:relative;box-shadow:0 4px 16px rgba(0,0,0,0.03);">
-                        <button class="tile-del" style="top:14px;right:14px;" onclick="delLook(${lk.id})">✕</button>
-                        <div style="font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;">${lk.occasion || 'LOOK'}</div>
-                        <div class="grid-2" style="margin-bottom:12px;">${(lk.items || []).map(it => `<div class="item-tile" style="background:var(--bg);box-shadow:none;"><div class="tile-media" style="aspect-ratio:1/1;"><img src="/api/photo/${it.file_id}"></div><div class="tile-name">${it.description}</div></div>`).join('')}</div>
-                        <div style="font-size:13px;line-height:1.5;color:#3A3A3C;">${cleanTxt(lk.advice)}</div>
-                    </div>`).join('');
+                box.innerHTML = list.map(lk => `<div style="background:var(--card);border-radius:24px;padding:16px;margin-bottom:14px;position:relative;"><button class="tile-del" style="top:14px;right:14px;" onclick="delLook(${lk.id})">✕</button><div style="font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;">${lk.occasion || 'LOOK'}</div><div class="grid-2" style="margin-bottom:12px;">${(lk.items || []).map(it => `<div class="item-tile" style="background:var(--bg);box-shadow:none;"><div class="tile-media" style="aspect-ratio:1/1;"><img src="/api/photo/${it.file_id}"></div><div class="tile-name">${it.description}</div></div>`).join('')}</div><div style="font-size:13px;line-height:1.5;">${cleanTxt(lk.advice)}</div></div>`).join('');
             } catch (e) { box.innerHTML = ''; }
         }
-
-        async function delLook(id) {
-            if (!confirm('Удалить образ?')) return;
-            await fetch('/api/delete_look', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId, look_id: id }) });
-            loadLooks();
-        }
-
+        async function delLook(id) { if (!confirm('Удалить образ?')) return; await fetch('/api/delete_look', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId, look_id: id }) }); loadLooks(); }
         async function runAudit(mode) {
-            haptic('medium');
-            const ld = document.getElementById('loader');
-            document.getElementById('loader-text').innerText = mode === 'capsule' ? 'Собираем капсулу...' : 'Анализируем...';
-            ld.classList.add('show');
+            haptic('medium'); const ld = document.getElementById('loader'); document.getElementById('loader-text').innerText = mode === 'capsule' ? 'Собираем капсулу...' : 'Анализируем...'; ld.classList.add('show');
             try {
-                const res = await fetch('/api/wardrobe_audit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId, mode }) });
-                const d = await res.json();
-                ld.classList.remove('show');
-                if (d.error === 'PRO_REQUIRED') { notify('Доступно с картой LOOKLY Privé'); return openView('pro'); }
-                if (d.error) return notify(d.error);
-                document.getElementById('audit-h').innerText = d.title;
-                document.getElementById('audit-p').innerText = d.report;
-                document.getElementById('audit-box').style.display = 'block';
+                const d = await (await fetch('/api/wardrobe_audit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId, mode }) })).json();
+                ld.classList.remove('show'); if (d.error === 'PRO_REQUIRED') { notify('Доступно с картой LOOKLY Privé'); return openView('pro'); } if (d.error) return notify(d.error);
+                document.getElementById('audit-h').innerText = d.title; document.getElementById('audit-p').innerText = d.report; document.getElementById('audit-box').style.display = 'block';
             } catch (e) { ld.classList.remove('show'); notify('Ошибка сети'); }
         }
         document.getElementById('audit-buy-btn').addEventListener('click', () => runAudit('audit'));
         document.getElementById('audit-cap-btn').addEventListener('click', () => runAudit('capsule'));
-
         document.getElementById('pro-buy-btn').addEventListener('click', async () => {
-            haptic('medium');
-            const res = await fetch('/api/create_invoice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId }) });
-            const d = await res.json();
+            haptic('medium'); const d = await (await fetch('/api/create_invoice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId }) })).json();
             if (d.invoice_link && tg?.openInvoice) tg.openInvoice(d.invoice_link, s => { if (s === 'paid') loadWardrobe(); });
         });
-
-                loadWardrobe();
-        updateWeather(savedCity);
+        loadWardrobe(); updateWeather(savedCity);
     </script>
 </body>
 </html>
-
-
-
