@@ -16,85 +16,102 @@ document.write('<script src="' + 'https://telegram.org' + '/js/telegram-web-app.
 document.write('<link rel="stylesheet" href="' + 'https://googleapis.com' + '/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap' + '">');
 </script>
 
-        <style>
+           <style>
         :root {
-            --bg: #EFECE6; --card: #FFFFFF; --ink: #141416; --muted: #6E6D72;
-            --soft: #E5E1D8; --border: rgba(20, 20, 22, 0.08);
+            --bg: #F4F1EA; --card: #FFFFFF; --ink: #161618; --muted: #7C7974;
+            --soft: #EAE5DC; --border: rgba(22, 22, 24, 0.08);
+            --champagne: #DFC79D; --champagne-border: rgba(223, 199, 157, 0.38);
             --spring: cubic-bezier(0.22, 1, 0.36, 1);
         }
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         body {
-            background-color: #EFECE6;
+            background-color: #F4F1EA;
             background-image:
-                radial-gradient(at 0% 0%, #F7DFC2 0px, transparent 52%),
-                radial-gradient(at 100% 12%, #E2D9F3 0px, transparent 50%),
-                radial-gradient(at 85% 65%, #F5D5CB 0px, transparent 55%),
-                radial-gradient(at 10% 85%, #D5E6E0 0px, transparent 50%);
+                radial-gradient(at 15% 0%, #EBE4D5 0px, transparent 55%),
+                radial-gradient(at 85% 30%, #EFEAE0 0px, transparent 55%),
+                radial-gradient(at 50% 100%, #E7DFD0 0px, transparent 60%);
             background-attachment: fixed;
             color: var(--ink); font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
             min-height: 100vh; padding-bottom: 115px; overflow-x: hidden; -webkit-font-smoothing: antialiased;
         }
         .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 8px; }
-        .loc-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--ink); color: #FFF; font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 99px; cursor: pointer; transition: transform 0.2s var(--spring); box-shadow: 0 6px 16px rgba(20,20,22,0.14); }
+        .loc-pill { display: inline-flex; align-items: center; gap: 6px; background: #161618; color: #F4F1EA; font-size: 12px; font-weight: 600; padding: 8px 14px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.08); cursor: pointer; transition: transform 0.2s var(--spring); box-shadow: 0 6px 18px rgba(22,22,24,0.12); }
         .loc-pill:active { transform: scale(0.95); }
-        .pro-tag { font-size: 11px; font-weight: 800; letter-spacing: 0.6px; padding: 8px 14px; border-radius: 99px; background: #FF5A36; color: #FFF; border: none; cursor: pointer; box-shadow: 0 6px 16px rgba(255,90,54,0.28); }
+        .pro-tag { font-size: 10px; font-weight: 800; letter-spacing: 1.5px; padding: 8px 14px; border-radius: 99px; background: linear-gradient(145deg, #211F1D 0%, #121213 100%); color: var(--champagne); border: 1px solid var(--champagne-border); cursor: pointer; box-shadow: 0 6px 16px rgba(22,22,24,0.16); }
         .view { display: none; padding: 6px 18px 24px; }
         .view.active { display: block; animation: fadeUp 0.35s var(--spring); }
         @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .hero-heading { font-family: 'Playfair Display', Georgia, serif; font-size: 32px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.1; margin: 4px 0 18px; }
-        .search-fake { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.88); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px; margin-bottom: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); cursor: pointer; }
+        .hero-heading { font-family: 'Playfair Display', Georgia, serif; font-size: 32px; font-weight: 600; letter-spacing: -0.4px; line-height: 1.12; margin: 4px 0 18px; color: var(--ink); }
+        .search-fake { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.88); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px; margin-bottom: 16px; cursor: pointer; }
         .cat-strip { display: flex; gap: 9px; overflow-x: auto; padding-bottom: 16px; scrollbar-width: none; }
         .cat-strip::-webkit-scrollbar { display: none; }
-        .cat-box { min-width: 74px; background: rgba(255,255,255,0.85); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 18px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer; transition: all 0.25s var(--spring); flex-shrink: 0; }
-        .cat-box.active { background: var(--ink); border-color: var(--ink); color: #FFF; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(20,20,22,0.18); }
+        .cat-box { min-width: 74px; background: rgba(255,255,255,0.8); border: 1px solid var(--border); border-radius: 18px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.25s var(--spring); flex-shrink: 0; }
+        .cat-box.active { background: linear-gradient(145deg, #201F1D 0%, #131315 100%); border-color: var(--champagne); color: #F7F4EE; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(22,22,24,0.18); }
         .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-        .item-tile { background: rgba(255,255,255,0.92); border: 1px solid var(--border); border-radius: 22px; padding: 10px; box-shadow: 0 6px 20px rgba(20,20,22,0.04); display: flex; flex-direction: column; gap: 8px; animation: popIn 0.35s var(--spring) backwards; }
+        .item-tile { background: #FFFFFF; border: 1px solid var(--border); border-radius: 22px; padding: 10px; box-shadow: 0 4px 18px rgba(22,22,24,0.03); display: flex; flex-direction: column; gap: 8px; animation: popIn 0.35s var(--spring) backwards; }
         @keyframes popIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
-        .tile-media { width: 100%; aspect-ratio: 3/4; background: #F6F4EF; border-radius: 16px; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .tile-media { width: 100%; aspect-ratio: 3/4; background: #F8F6F1; border-radius: 16px; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
         .tile-media img { width: 100%; height: 100%; object-fit: contain; padding: 10px; transition: transform 0.3s var(--spring); }
         .item-tile:active .tile-media img { transform: scale(0.94); }
-        .tile-del { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; background: rgba(20,20,22,0.08); border: none; color: var(--ink); font-size: 11px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-        .tile-badge { position: absolute; bottom: 8px; left: 8px; background: rgba(255,255,255,0.94); padding: 3px 8px; border-radius: 8px; font-size: 10px; font-weight: 700; color: var(--ink); }
+        .tile-del { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; background: rgba(22,22,24,0.06); border: none; color: var(--ink); font-size: 11px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .tile-badge { position: absolute; bottom: 8px; left: 8px; background: rgba(255,255,255,0.94); padding: 3px 8px; border-radius: 8px; font-size: 10px; font-weight: 700; color: var(--ink); border: 1px solid var(--border); }
         .tile-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; }
         .tile-meta { font-size: 11px; color: var(--muted); padding: 0 2px 2px; margin-top: -5px; }
 
-        /* ЯРКИЕ BENTO-КАРТОЧКИ СЦЕНАРИЕВ В СТИЛЕ PINTEREST */
+        /* ЕДИНЫЙ QUIET LUXURY ДЛЯ КАРТОЧЕК И ГЛАВНОГО МЕНЮ */
+        .lux-dark-box {
+            background: linear-gradient(145deg, #211F1D 0%, #121213 100%);
+            color: #F7F4EE; border-radius: 22px; padding: 18px;
+            border: 1px solid var(--champagne-border);
+            box-shadow: 0 14px 30px rgba(22,22,24,0.18);
+            transition: transform 0.2s var(--spring);
+        }
+        .lux-dark-box:active { transform: scale(0.98); }
+        .lux-light-box {
+            background: #FFFFFF; color: var(--ink); border-radius: 22px; padding: 18px;
+            border: 1px solid var(--border);
+            box-shadow: 0 6px 20px rgba(22,22,24,0.04);
+            transition: transform 0.2s var(--spring);
+        }
+        .lux-light-box:active { transform: scale(0.98); }
+        .lux-kicker { font-size: 10px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--champagne); }
+
         .occ-card {
             position: relative; overflow: hidden;
-            border-radius: 24px; padding: 16px; min-height: 112px;
-            border: 2.5px solid transparent; cursor: pointer; color: #FFF;
+            background: #FFFFFF; border-radius: 22px; padding: 16px; min-height: 106px;
+            border: 1px solid var(--border); cursor: pointer; color: var(--ink);
             display: flex; flex-direction: column; justify-content: space-between;
-            transition: all 0.25s var(--spring); box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            transition: all 0.28s var(--spring); box-shadow: 0 4px 16px rgba(22,22,24,0.03);
         }
-        .occ-card:active { transform: scale(0.96); }
-        .occ-card.selected { border-color: #141416; transform: translateY(-2px); box-shadow: 0 14px 28px rgba(20,20,22,0.22); }
-        .occ-title { font-size: 15px; font-weight: 800; position: relative; z-index: 2; letter-spacing: -0.2px; }
-        .occ-sub { font-size: 11px; color: rgba(255,255,255,0.85); font-weight: 600; margin-top: 3px; position: relative; z-index: 2; }
-        .occ-art { position: absolute; right: -6px; bottom: -8px; width: 72px; height: 72px; opacity: 0.28; transition: all 0.3s var(--spring); pointer-events: none; z-index: 1; }
-        .occ-art path, .occ-art circle, .occ-art rect, .occ-art ellipse { stroke: #FFFFFF !important; }
-        .occ-card.selected .occ-art { opacity: 0.5; transform: scale(1.1) rotate(-5deg); }
-        .occ-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.35); position: relative; z-index: 2; transition: all 0.25s var(--spring); }
-        .occ-card.selected .occ-dot { background: #FFFFFF; transform: scale(1.25); box-shadow: 0 0 0 3px rgba(255,255,255,0.3); }
+        .occ-card:active { transform: scale(0.97); }
+        .occ-card.selected {
+            background: linear-gradient(145deg, #211F1D 0%, #121213 100%);
+            border-color: var(--champagne); color: #F7F4EE;
+            box-shadow: 0 12px 28px rgba(22,22,24,0.22);
+        }
+        .occ-title { font-family: 'Playfair Display', Georgia, serif; font-size: 17px; font-weight: 600; position: relative; z-index: 2; letter-spacing: -0.2px; }
+        .occ-sub { font-size: 11px; color: var(--muted); font-weight: 500; margin-top: 3px; position: relative; z-index: 2; transition: color 0.25s; }
+        .occ-card.selected .occ-sub { color: #B8B2A6; }
+        .occ-art { position: absolute; right: -4px; bottom: -6px; width: 66px; height: 66px; opacity: 0.08; transition: all 0.3s var(--spring); pointer-events: none; z-index: 1; }
+        .occ-art path, .occ-art circle, .occ-art rect, .occ-art ellipse { stroke: #161618 !important; stroke-width: 1.8 !important; }
+        .occ-card.selected .occ-art { opacity: 0.24; transform: scale(1.06); }
+        .occ-card.selected .occ-art path, .occ-card.selected .occ-art circle, .occ-card.selected .occ-art rect, .occ-card.selected .occ-art ellipse { stroke: var(--champagne) !important; }
+        .occ-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(22,22,24,0.15); position: relative; z-index: 2; transition: all 0.25s var(--spring); }
+        .occ-card.selected .occ-dot { background: var(--champagne); box-shadow: 0 0 0 3px rgba(223,199,157,0.22); }
 
-        .occ-casual { background: linear-gradient(135deg, #2B5876 0%, #4E4376 100%); }
-        .occ-business { background: linear-gradient(135deg, #232526 0%, #414345 100%); }
-        .occ-evening { background: linear-gradient(135deg, #654EA3 0%, #EAAFC8 100%); }
-        .occ-travel { background: linear-gradient(135deg, #136A8A 0%, #267871 100%); }
-        .occ-sport { background: linear-gradient(135deg, #1D976C 0%, #52C234 100%); }
-        .occ-date { background: linear-gradient(135deg, #FF512F 0%, #DD2476 100%); }
-
-        .btn-dark { width: 100%; padding: 16px; border-radius: 18px; border: none; background: var(--ink); color: #FFF; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.2s var(--spring); box-shadow: 0 10px 24px rgba(20,20,22,0.18); }
+        .btn-dark { width: 100%; padding: 16px; border-radius: 18px; border: 1px solid var(--champagne-border); background: linear-gradient(145deg, #211F1D 0%, #121213 100%); color: #F7F4EE; font-size: 14px; font-weight: 700; letter-spacing: 0.3px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.2s var(--spring); box-shadow: 0 10px 24px rgba(22,22,24,0.18); }
         .btn-dark:active { transform: scale(0.97); }
-        .float-dock { position: fixed; bottom: 20px; left: 16px; right: 16px; height: 68px; background: var(--ink); border-radius: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; z-index: 100; box-shadow: 0 18px 40px rgba(0,0,0,0.26); }
-        .dock-tab { height: 50px; padding: 0 14px; border-radius: 25px; display: flex; align-items: center; justify-content: center; gap: 7px; color: #8E8E93; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.3s var(--spring); }
+        .float-dock { position: fixed; bottom: 20px; left: 16px; right: 16px; height: 68px; background: linear-gradient(145deg, #1E1D1B 0%, #121213 100%); border: 1px solid var(--champagne-border); border-radius: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; z-index: 100; box-shadow: 0 18px 40px rgba(0,0,0,0.26); }
+        .dock-tab { height: 50px; padding: 0 14px; border-radius: 25px; display: flex; align-items: center; justify-content: center; gap: 7px; color: #8E8B84; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.3s var(--spring); }
         .dock-tab span { display: none; }
-        .dock-tab.active { background: #FFF; color: var(--ink); padding: 0 18px; }
+        .dock-tab.active { background: #F4F1EA; color: var(--ink); padding: 0 18px; }
         .dock-tab.active span { display: inline; }
-        #loader { position: fixed; inset: 0; background: rgba(239,236,230,0.88); backdrop-filter: blur(14px); z-index: 999; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+        #loader { position: fixed; inset: 0; background: rgba(244,241,234,0.92); backdrop-filter: blur(14px); z-index: 999; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
         #loader.show { display: flex; }
-        .spinner { width: 32px; height: 32px; border: 3px solid rgba(20,20,22,0.12); border-top-color: var(--ink); border-radius: 50%; animation: rot 0.7s linear infinite; }
+        .spinner { width: 32px; height: 32px; border: 2.5px solid rgba(22,22,24,0.12); border-top-color: var(--ink); border-radius: 50%; animation: rot 0.7s linear infinite; }
         @keyframes rot { to { transform: rotate(360deg); } }
     </style>
+
 
 
 </head>
@@ -122,22 +139,7 @@ document.write('<link rel="stylesheet" href="' + 'https://googleapis.com' + '/cs
         <div class="hero-heading">Собери свой<br>идеальный образ</div>
 
             <input type="file" id="file-in" accept="image/*" style="display:none">
-        <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:10px;margin-bottom:18px;">
-            <div onclick="openView('stylist')" style="background:var(--ink);color:#FFF;border-radius:20px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;min-height:92px;cursor:pointer;box-shadow:0 12px 24px rgba(17,17,19,0.16);">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <span style="font-size:10px;font-weight:700;letter-spacing:1.4px;color:#A1A1AA;">AI STYLIST</span>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2.2"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
-                </div>
-                <div style="font-size:15px;font-weight:700;line-height:1.2;">Собрать лук дня</div>
-            </div>
-            <label for="file-in" style="background:var(--card);color:var(--ink);border-radius:20px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;min-height:92px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.04);">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <span style="font-size:10px;font-weight:700;letter-spacing:1.2px;color:var(--muted);">ADD ITEM</span>
-                    <span style="font-size:18px;font-weight:600;line-height:1;">+</span>
-                </div>
-                <div style="font-size:15px;font-weight:700;line-height:1.2;">Добавить вещь</div>
-            </label>
-        </div>
+        
 
             
 
@@ -151,6 +153,23 @@ document.write('<link rel="stylesheet" href="' + 'https://googleapis.com' + '/cs
         </div>
 
         <div class="grid-2" id="items-grid"></div>
+                           <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:10px;margin-bottom:18px;">
+            <div onclick="openView('stylist')" class="lux-dark-box" style="display:flex;flex-direction:column;justify-content:space-between;min-height:98px;cursor:pointer;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span class="lux-kicker">AI STYLIST</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#DFC79D" stroke-width="2"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
+                </div>
+                <div style="font-family:'Playfair Display',Georgia,serif;font-size:17px;font-weight:600;line-height:1.2;">Собрать лук дня</div>
+            </div>
+            <label for="file-in" class="lux-light-box" style="display:flex;flex-direction:column;justify-content:space-between;min-height:98px;cursor:pointer;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:10px;font-weight:700;letter-spacing:1.4px;color:var(--muted);">ADD ITEM</span>
+                    <span style="font-size:18px;font-weight:500;line-height:1;color:var(--ink);">+</span>
+                </div>
+                <div style="font-family:'Playfair Display',Georgia,serif;font-size:17px;font-weight:600;line-height:1.2;">Добавить вещь</div>
+            </label>
+        </div>
+
     </main>
 
     <!-- 2. ИИ-СТИЛИСТ -->
@@ -228,17 +247,21 @@ document.write('<link rel="stylesheet" href="' + 'https://googleapis.com' + '/cs
     <!-- 4. КЛУБ PRIVÉ -->
     <main id="view-pro" class="view">
         <div class="hero-heading" style="font-size:24px;">LOOKLY Privé</div>
-        <div style="background:var(--ink);color:#FFF;border-radius:26px;padding:24px;box-shadow:0 16px 36px rgba(17,17,19,0.2);">
-            <div style="font-size:10px;font-weight:700;letter-spacing:2px;color:#A1A1AA;margin-bottom:6px;">LIFETIME ACCESS</div>
-            <div style="font-size:24px;font-weight:800;margin-bottom:14px;">Клубная карта</div>
-            <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;color:#E5E5EA;margin-bottom:22px;">
-                <div>✓ Безлимитный гардероб и лукбук</div>
-                <div>✓ Персональный шопинг-аудит</div>
-                <div>✓ Готовая капсула на 5 дней</div>
-                <div>✓ Рекомендации по аксессуарам</div>
+                <div class="lux-dark-box" style="border-radius:26px;padding:26px;position:relative;overflow:hidden;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span class="lux-kicker" style="letter-spacing:2.2px;">LIFETIME ACCESS</span>
+                <span style="font-family:'Playfair Display',serif;font-style:italic;font-size:14px;color:#DFC79D;">Privé</span>
             </div>
-            <button class="btn-dark" id="pro-buy-btn" style="background:#FFF;color:var(--ink);">Активировать • 150 ★</button>
+            <div style="font-family:'Playfair Display',Georgia,serif;font-size:26px;font-weight:600;margin-bottom:16px;color:#F7F4EE;">Клубная карта</div>
+            <div style="display:flex;flex-direction:column;gap:11px;font-size:13px;color:#D6D1C7;margin-bottom:24px;">
+                <div><span style="color:#DFC79D;margin-right:6px;">✦</span> Безлимитный гардероб и лукбук</div>
+                <div><span style="color:#DFC79D;margin-right:6px;">✦</span> Персональный шопинг-аудит</div>
+                <div><span style="color:#DFC79D;margin-right:6px;">✦</span> Готовая капсула на 5 дней</div>
+                <div><span style="color:#DFC79D;margin-right:6px;">✦</span> Рекомендации по аксессуарам</div>
+            </div>
+            <button class="btn-dark" id="pro-buy-btn" style="background:#F4F1EA;color:#161618;border:none;">Активировать • 150 ★</button>
         </div>
+
     </main>
 
     <!-- ПЛАВАЮЩИЙ ДОК-БАР КАК НА РЕФЕРЕНСЕ -->
