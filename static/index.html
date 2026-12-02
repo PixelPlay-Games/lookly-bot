@@ -16,101 +16,104 @@ document.write('<script src="' + 'https://telegram.org' + '/js/telegram-web-app.
 document.write('<link rel="stylesheet" href="' + 'https://googleapis.com' + '/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap' + '">');
 </script>
 
-           <style>
+             <link rel="stylesheet" href="https://googleapis.com">
+    <style>
         :root {
-            --bg: #F4F1EA; --card: #FFFFFF; --ink: #161618; --muted: #7C7974;
-            --soft: #EAE5DC; --border: rgba(22, 22, 24, 0.08);
-            --champagne: #DFC79D; --champagne-border: rgba(223, 199, 157, 0.38);
+            --night: #0B0B0B;
+            --charcoal: #2B2B2B;
+            --iron: #565656;
+            --silver: #B3B3B3;
+            --cloud: #E0E0E0;
+            --sand: #E3D5BB;
+            --eggshell: #F2ECDD;
+            --wheat: #C8AA6F;
+            --gold: #A07F3A;
+            --gold-grad: linear-gradient(135deg, #DFC286 0%, #C8AA6F 50%, #A07F3A 100%);
             --spring: cubic-bezier(0.22, 1, 0.36, 1);
         }
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         body {
-            background-color: #F4F1EA;
-            background-image:
-                radial-gradient(at 15% 0%, #EBE4D5 0px, transparent 55%),
-                radial-gradient(at 85% 30%, #EFEAE0 0px, transparent 55%),
-                radial-gradient(at 50% 100%, #E7DFD0 0px, transparent 60%);
+            background-color: #E5E1D8;
+            background-image: linear-gradient(180deg, #EBE7DF 0%, #DFDBD1 100%);
             background-attachment: fixed;
-            color: var(--ink); font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
-            min-height: 100vh; padding-bottom: 115px; overflow-x: hidden; -webkit-font-smoothing: antialiased;
+            color: var(--night);
+            font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh; padding-bottom: 112px; overflow-x: hidden; -webkit-font-smoothing: antialiased;
         }
-        .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 8px; }
-        .loc-pill { display: inline-flex; align-items: center; gap: 6px; background: #161618; color: #F4F1EA; font-size: 12px; font-weight: 600; padding: 8px 14px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.08); cursor: pointer; transition: transform 0.2s var(--spring); box-shadow: 0 6px 18px rgba(22,22,24,0.12); }
-        .loc-pill:active { transform: scale(0.95); }
-        .pro-tag { font-size: 10px; font-weight: 800; letter-spacing: 1.5px; padding: 8px 14px; border-radius: 99px; background: linear-gradient(145deg, #211F1D 0%, #121213 100%); color: var(--champagne); border: 1px solid var(--champagne-border); cursor: pointer; box-shadow: 0 6px 16px rgba(22,22,24,0.16); }
-        .view { display: none; padding: 6px 18px 24px; }
-        .view.active { display: block; animation: fadeUp 0.35s var(--spring); }
-        @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .hero-heading { font-family: 'Playfair Display', Georgia, serif; font-size: 32px; font-weight: 600; letter-spacing: -0.4px; line-height: 1.12; margin: 4px 0 18px; color: var(--ink); }
-        .search-fake { display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.88); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px; margin-bottom: 16px; cursor: pointer; }
-        .cat-strip { display: flex; gap: 9px; overflow-x: auto; padding-bottom: 16px; scrollbar-width: none; }
+        .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 10px; }
+        .loc-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--charcoal); color: var(--eggshell); font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 99px; cursor: pointer; transition: transform 0.2s var(--spring); }
+        .loc-pill:active { transform: scale(0.96); }
+        .pro-tag { font-size: 10px; font-weight: 800; letter-spacing: 1.4px; padding: 8px 14px; border-radius: 99px; background: var(--gold-grad); color: var(--night); border: none; cursor: pointer; box-shadow: 0 4px 14px rgba(160,127,58,0.28); }
+        .view { display: none; padding: 4px 18px 24px; }
+        .view.active { display: block; animation: fadeUp 0.3s var(--spring); }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .hero-heading { font-family: 'Manrope', -apple-system, sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -0.7px; line-height: 1.15; margin: 4px 0 18px; color: var(--night); }
+        .search-fake { display: flex; align-items: center; justify-content: space-between; background: #F7F5F0; border: 1px solid rgba(11,11,11,0.08); border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; }
+        .cat-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 16px; scrollbar-width: none; }
         .cat-strip::-webkit-scrollbar { display: none; }
-        .cat-box { min-width: 74px; background: rgba(255,255,255,0.8); border: 1px solid var(--border); border-radius: 18px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.25s var(--spring); flex-shrink: 0; }
-        .cat-box.active { background: linear-gradient(145deg, #201F1D 0%, #131315 100%); border-color: var(--champagne); color: #F7F4EE; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(22,22,24,0.18); }
-        .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-        .item-tile { background: #FFFFFF; border: 1px solid var(--border); border-radius: 22px; padding: 10px; box-shadow: 0 4px 18px rgba(22,22,24,0.03); display: flex; flex-direction: column; gap: 8px; animation: popIn 0.35s var(--spring) backwards; }
-        @keyframes popIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
-        .tile-media { width: 100%; aspect-ratio: 3/4; background: #F8F6F1; border-radius: 16px; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-        .tile-media img { width: 100%; height: 100%; object-fit: contain; padding: 10px; transition: transform 0.3s var(--spring); }
-        .item-tile:active .tile-media img { transform: scale(0.94); }
-        .tile-del { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; background: rgba(22,22,24,0.06); border: none; color: var(--ink); font-size: 11px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-        .tile-badge { position: absolute; bottom: 8px; left: 8px; background: rgba(255,255,255,0.94); padding: 3px 8px; border-radius: 8px; font-size: 10px; font-weight: 700; color: var(--ink); border: 1px solid var(--border); }
-        .tile-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; }
-        .tile-meta { font-size: 11px; color: var(--muted); padding: 0 2px 2px; margin-top: -5px; }
+        .cat-box { min-width: 72px; background: #F7F5F0; border: 1px solid rgba(11,11,11,0.07); border-radius: 14px; padding: 11px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--iron); cursor: pointer; transition: all 0.2s var(--spring); flex-shrink: 0; }
+        .cat-box.active { background: var(--charcoal); border-color: var(--charcoal); color: var(--eggshell); }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .item-tile { background: #F9F8F5; border: 1px solid rgba(11,11,11,0.07); border-radius: 18px; padding: 9px; display: flex; flex-direction: column; gap: 7px; animation: popIn 0.3s var(--spring) backwards; }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+        .tile-media { width: 100%; aspect-ratio: 3/4; background: #EFECE5; border-radius: 13px; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .tile-media img { width: 100%; height: 100%; object-fit: contain; padding: 10px; }
+        .tile-del { position: absolute; top: 7px; right: 7px; width: 24px; height: 24px; border-radius: 50%; background: rgba(11,11,11,0.08); border: none; color: var(--night); font-size: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .tile-badge { position: absolute; bottom: 7px; left: 7px; background: rgba(249,248,245,0.92); padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; color: var(--charcoal); }
+        .tile-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; color: var(--night); }
+        .tile-meta { font-size: 11px; color: var(--iron); padding: 0 2px 2px; margin-top: -4px; }
 
-        /* ЕДИНЫЙ QUIET LUXURY ДЛЯ КАРТОЧЕК И ГЛАВНОГО МЕНЮ */
+        /* БЛОКИ В ЦВЕТАХ CHARCOAL & GOLD */
         .lux-dark-box {
-            background: linear-gradient(145deg, #211F1D 0%, #121213 100%);
-            color: #F7F4EE; border-radius: 22px; padding: 18px;
-            border: 1px solid var(--champagne-border);
-            box-shadow: 0 14px 30px rgba(22,22,24,0.18);
+            background: linear-gradient(145deg, #2B2B2B 0%, #141414 100%);
+            color: var(--eggshell); border-radius: 20px; padding: 18px;
+            border: 1px solid rgba(200,170,111,0.35);
+            box-shadow: 0 10px 24px rgba(11,11,11,0.16);
             transition: transform 0.2s var(--spring);
         }
         .lux-dark-box:active { transform: scale(0.98); }
         .lux-light-box {
-            background: #FFFFFF; color: var(--ink); border-radius: 22px; padding: 18px;
-            border: 1px solid var(--border);
-            box-shadow: 0 6px 20px rgba(22,22,24,0.04);
+            background: var(--sand); color: var(--night); border-radius: 20px; padding: 18px;
+            border: 1px solid rgba(160,127,58,0.22);
             transition: transform 0.2s var(--spring);
         }
         .lux-light-box:active { transform: scale(0.98); }
-        .lux-kicker { font-size: 10px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--champagne); }
+        .lux-kicker { font-size: 10px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--wheat); }
 
+        /* СТРОГИЕ КАРТОЧКИ СЦЕНАРИЕВ БЕЗ ЛИШНЕГО ШУМА */
         .occ-card {
             position: relative; overflow: hidden;
-            background: #FFFFFF; border-radius: 22px; padding: 16px; min-height: 106px;
-            border: 1px solid var(--border); cursor: pointer; color: var(--ink);
+            background: #F7F5F0; border-radius: 18px; padding: 16px; min-height: 92px;
+            border: 1px solid rgba(11,11,11,0.08); cursor: pointer; color: var(--night);
             display: flex; flex-direction: column; justify-content: space-between;
-            transition: all 0.28s var(--spring); box-shadow: 0 4px 16px rgba(22,22,24,0.03);
+            transition: all 0.22s var(--spring);
         }
         .occ-card:active { transform: scale(0.97); }
         .occ-card.selected {
-            background: linear-gradient(145deg, #211F1D 0%, #121213 100%);
-            border-color: var(--champagne); color: #F7F4EE;
-            box-shadow: 0 12px 28px rgba(22,22,24,0.22);
+            background: var(--charcoal);
+            border-color: var(--wheat); color: var(--eggshell);
+            box-shadow: 0 10px 24px rgba(11,11,11,0.18);
         }
-        .occ-title { font-family: 'Playfair Display', Georgia, serif; font-size: 17px; font-weight: 600; position: relative; z-index: 2; letter-spacing: -0.2px; }
-        .occ-sub { font-size: 11px; color: var(--muted); font-weight: 500; margin-top: 3px; position: relative; z-index: 2; transition: color 0.25s; }
-        .occ-card.selected .occ-sub { color: #B8B2A6; }
-        .occ-art { position: absolute; right: -4px; bottom: -6px; width: 66px; height: 66px; opacity: 0.08; transition: all 0.3s var(--spring); pointer-events: none; z-index: 1; }
-        .occ-art path, .occ-art circle, .occ-art rect, .occ-art ellipse { stroke: #161618 !important; stroke-width: 1.8 !important; }
-        .occ-card.selected .occ-art { opacity: 0.24; transform: scale(1.06); }
-        .occ-card.selected .occ-art path, .occ-card.selected .occ-art circle, .occ-card.selected .occ-art rect, .occ-card.selected .occ-art ellipse { stroke: var(--champagne) !important; }
-        .occ-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(22,22,24,0.15); position: relative; z-index: 2; transition: all 0.25s var(--spring); }
-        .occ-card.selected .occ-dot { background: var(--champagne); box-shadow: 0 0 0 3px rgba(223,199,157,0.22); }
+        .occ-title { font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
+        .occ-sub { font-size: 11px; color: var(--iron); font-weight: 600; margin-top: 3px; }
+        .occ-card.selected .occ-sub { color: var(--sand); }
+        .occ-art { display: none; }
+        .occ-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--silver); transition: all 0.22s var(--spring); }
+        .occ-card.selected .occ-dot { background: var(--wheat); box-shadow: 0 0 0 3px rgba(200,170,111,0.25); }
 
-        .btn-dark { width: 100%; padding: 16px; border-radius: 18px; border: 1px solid var(--champagne-border); background: linear-gradient(145deg, #211F1D 0%, #121213 100%); color: #F7F4EE; font-size: 14px; font-weight: 700; letter-spacing: 0.3px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.2s var(--spring); box-shadow: 0 10px 24px rgba(22,22,24,0.18); }
+        .btn-dark { width: 100%; padding: 16px; border-radius: 16px; border: none; background: var(--gold-grad); color: var(--night); font-size: 14px; font-weight: 800; letter-spacing: 0.2px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.2s var(--spring); box-shadow: 0 8px 20px rgba(160,127,58,0.28); }
         .btn-dark:active { transform: scale(0.97); }
-        .float-dock { position: fixed; bottom: 20px; left: 16px; right: 16px; height: 68px; background: linear-gradient(145deg, #1E1D1B 0%, #121213 100%); border: 1px solid var(--champagne-border); border-radius: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; z-index: 100; box-shadow: 0 18px 40px rgba(0,0,0,0.26); }
-        .dock-tab { height: 50px; padding: 0 14px; border-radius: 25px; display: flex; align-items: center; justify-content: center; gap: 7px; color: #8E8B84; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.3s var(--spring); }
+        .float-dock { position: fixed; bottom: 18px; left: 16px; right: 16px; height: 66px; background: var(--night); border: 1px solid rgba(200,170,111,0.25); border-radius: 33px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; z-index: 100; box-shadow: 0 16px 36px rgba(11,11,11,0.28); }
+        .dock-tab { height: 50px; padding: 0 14px; border-radius: 25px; display: flex; align-items: center; justify-content: center; gap: 7px; color: var(--silver); font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.25s var(--spring); }
         .dock-tab span { display: none; }
-        .dock-tab.active { background: #F4F1EA; color: var(--ink); padding: 0 18px; }
+        .dock-tab.active { background: var(--gold-grad); color: var(--night); padding: 0 18px; }
         .dock-tab.active span { display: inline; }
-        #loader { position: fixed; inset: 0; background: rgba(244,241,234,0.92); backdrop-filter: blur(14px); z-index: 999; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+        #loader { position: fixed; inset: 0; background: rgba(229,225,216,0.92); backdrop-filter: blur(12px); z-index: 999; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
         #loader.show { display: flex; }
-        .spinner { width: 32px; height: 32px; border: 2.5px solid rgba(22,22,24,0.12); border-top-color: var(--ink); border-radius: 50%; animation: rot 0.7s linear infinite; }
+        .spinner { width: 32px; height: 32px; border: 3px solid rgba(11,11,11,0.12); border-top-color: var(--gold); border-radius: 50%; animation: rot 0.7s linear infinite; }
         @keyframes rot { to { transform: rotate(360deg); } }
     </style>
+
 
 
 
@@ -137,8 +140,25 @@ document.write('<link rel="stylesheet" href="' + 'https://googleapis.com' + '/cs
                <main id="view-home" class="view active">
         <div style="font-size:12px;font-weight:600;color:var(--muted);">LOOKLY STUDIO</div>
         <div class="hero-heading">Собери свой<br>идеальный образ</div>
+        <input type="file" id="file-in" accept="image/*" style="display:none">
 
-            <input type="file" id="file-in" accept="image/*" style="display:none">
+                 <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:10px;margin-bottom:18px;">
+            <div onclick="openView('stylist')" class="lux-dark-box" style="display:flex;flex-direction:column;justify-content:space-between;min-height:94px;cursor:pointer;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span class="lux-kicker">AI STYLIST</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C8AA6F" stroke-width="2.2"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
+                </div>
+                <div style="font-size:16px;font-weight:800;line-height:1.2;">Собрать лук дня</div>
+            </div>
+            <label for="file-in" class="lux-light-box" style="display:flex;flex-direction:column;justify-content:space-between;min-height:94px;cursor:pointer;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:10px;font-weight:800;letter-spacing:1.4px;color:var(--iron);">ADD ITEM</span>
+                    <span style="font-size:18px;font-weight:700;line-height:1;color:var(--night);">+</span>
+                </div>
+                <div style="font-size:16px;font-weight:800;line-height:1.2;">Добавить вещь</div>
+            </label>
+        </div>
+
         
 
             
@@ -245,22 +265,21 @@ document.write('<link rel="stylesheet" href="' + 'https://googleapis.com' + '/cs
     </main>
 
     <!-- 4. КЛУБ PRIVÉ -->
-    <main id="view-pro" class="view">
-        <div class="hero-heading" style="font-size:24px;">LOOKLY Privé</div>
-                <div class="lux-dark-box" style="border-radius:26px;padding:26px;position:relative;overflow:hidden;">
+         <div class="lux-dark-box" style="border-radius:24px;padding:24px;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                <span class="lux-kicker" style="letter-spacing:2.2px;">LIFETIME ACCESS</span>
-                <span style="font-family:'Playfair Display',serif;font-style:italic;font-size:14px;color:#DFC79D;">Privé</span>
+                <span class="lux-kicker" style="letter-spacing:2px;">LIFETIME ACCESS</span>
+                <span style="font-size:12px;font-weight:800;letter-spacing:1px;color:#C8AA6F;">PRIVÉ GOLD</span>
             </div>
-            <div style="font-family:'Playfair Display',Georgia,serif;font-size:26px;font-weight:600;margin-bottom:16px;color:#F7F4EE;">Клубная карта</div>
-            <div style="display:flex;flex-direction:column;gap:11px;font-size:13px;color:#D6D1C7;margin-bottom:24px;">
-                <div><span style="color:#DFC79D;margin-right:6px;">✦</span> Безлимитный гардероб и лукбук</div>
-                <div><span style="color:#DFC79D;margin-right:6px;">✦</span> Персональный шопинг-аудит</div>
-                <div><span style="color:#DFC79D;margin-right:6px;">✦</span> Готовая капсула на 5 дней</div>
-                <div><span style="color:#DFC79D;margin-right:6px;">✦</span> Рекомендации по аксессуарам</div>
+            <div style="font-size:24px;font-weight:800;margin-bottom:16px;color:#F2ECDD;">Клубная карта</div>
+            <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;color:#E3D5BB;margin-bottom:22px;">
+                <div><span style="color:#C8AA6F;margin-right:6px;">◆</span> Безлимитный гардероб и лукбук</div>
+                <div><span style="color:#C8AA6F;margin-right:6px;">◆</span> Персональный шопинг-аудит</div>
+                <div><span style="color:#C8AA6F;margin-right:6px;">◆</span> Готовая капсула на 5 дней</div>
+                <div><span style="color:#C8AA6F;margin-right:6px;">◆</span> Рекомендации по аксессуарам</div>
             </div>
-            <button class="btn-dark" id="pro-buy-btn" style="background:#F4F1EA;color:#161618;border:none;">Активировать • 150 ★</button>
+            <button class="btn-dark" id="pro-buy-btn">Активировать • 150 ★</button>
         </div>
+
 
     </main>
 
