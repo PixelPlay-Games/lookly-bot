@@ -56,6 +56,36 @@
         #loader.show { display: flex; }
         .spin { width: 32px; height: 32px; border: 2.5px solid rgba(255,255,255,0.15); border-top-color: #FFF; border-radius: 50%; animation: sp 0.7s linear infinite; }
         @keyframes sp { to { transform: rotate(360deg); } }
+                .ambient-hero {
+            position: relative; border-radius: 26px; padding: 24px 20px; margin-bottom: 16px; overflow: hidden;
+            background: radial-gradient(120% 100% at 100% 0%, rgba(226, 207, 173, 0.16) 0%, rgba(20, 20, 23, 0.95) 60%, #121215 100%);
+            border: 1px solid rgba(226, 207, 173, 0.25); box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+        .hero-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; color: #E2CFAD; background: rgba(226, 207, 173, 0.1); padding: 5px 10px; border-radius: 99px; margin-bottom: 12px; }
+        .hero-h { font-size: 24px; font-weight: 700; letter-spacing: -0.6px; line-height: 1.2; margin-bottom: 8px; }
+        .hero-p { font-size: 13px; color: #A1A1AA; line-height: 1.45; margin-bottom: 18px; }
+        .weather-card {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+            padding: 14px 16px; margin-bottom: 16px; cursor: pointer; transition: transform 0.2s var(--spring);
+        }
+        .weather-card:active { transform: scale(0.97); }
+        .bento-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 18px; }
+        .bento-card {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 16px;
+            display: flex; flex-direction: column; justify-content: space-between; min-height: 118px;
+            cursor: pointer; transition: all 0.25s var(--spring); position: relative;
+        }
+        .bento-card:active { transform: scale(0.95); background: var(--surface-2); }
+        .bento-icon { width: 38px; height: 38px; border-radius: 12px; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; color: #E2CFAD; margin-bottom: 12px; }
+        .bento-arrow { position: absolute; top: 16px; right: 16px; color: var(--muted); font-size: 14px; }
+        .bento-t { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+        .bento-s { font-size: 11px; color: var(--muted); }
+        .quick-cats { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+        .quick-cats::-webkit-scrollbar { display: none; }
+        .q-cat { min-width: 96px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; text-align: center; cursor: pointer; transition: transform 0.2s var(--spring); flex-shrink: 0; }
+        .q-cat:active { transform: scale(0.94); }
+
     </style>
 </head>
 
@@ -72,6 +102,63 @@
         </div>
         <div class="status-pill" id="tier-pill" onclick="openTab('pro')">FREE</div>
     </header>
+    <!-- 0. ГЛАВНЫЙ ЭКРАН -->
+    <main id="view-home" class="tab-view active">
+        <div class="ambient-hero">
+            <div class="hero-badge">LOOKLY • AI ATELIER</div>
+            <div class="hero-h">Ваш персональный цифровой гардероб</div>
+            <div class="hero-p">Оцифровывайте вещи в один клик и собирайте безупречные образы под погоду и событие.</div>
+            <button class="cta-btn" style="background:#E2CFAD;color:#09090B;" onclick="openTab('stylist')">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
+                <span>Подобрать образ сейчас</span>
+            </button>
+        </div>
+
+        <div class="weather-card" onclick="changeCity()">
+            <div style="display:flex;align-items:center;gap:12px;">
+                <div class="bento-icon" style="margin:0;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+                </div>
+                <div>
+                    <div id="home-weather-temp" style="font-size:15px;font-weight:700;">Москва • Загрузка...</div>
+                    <div id="home-weather-tip" style="font-size:12px;color:var(--muted);">Нажмите, чтобы изменить город</div>
+                </div>
+            </div>
+            <span style="color:var(--muted);font-size:12px;">Изменить</span>
+        </div>
+
+        <div class="bento-grid">
+            <div class="bento-card" onclick="openTab('wardrobe')">
+                <span class="bento-arrow">↗</span>
+                <div class="bento-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg></div>
+                <div><div class="bento-t">Гардероб</div><div class="bento-s" id="home-items-cnt">Ваши вещи</div></div>
+            </div>
+            <div class="bento-card" onclick="document.getElementById('file-in').click()">
+                <span class="bento-arrow">+</span>
+                <div class="bento-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+                <div><div class="bento-t">Добавить вещь</div><div class="bento-s">Оцифровка по фото</div></div>
+            </div>
+            <div class="bento-card" onclick="openTab('looks')">
+                <span class="bento-arrow">↗</span>
+                <div class="bento-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+                <div><div class="bento-t">Лукбук</div><div class="bento-s">Готовые образы</div></div>
+            </div>
+            <div class="bento-card" onclick="openTab('pro')">
+                <span class="bento-arrow">★</span>
+                <div class="bento-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/></svg></div>
+                <div><div class="bento-t">LOOKLY Privé</div><div class="bento-s">Капсулы и аудит</div></div>
+            </div>
+        </div>
+
+        <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">Быстрый переход в категории</div>
+        <div class="quick-cats">
+            <div class="q-cat" onclick="goCategory('top')"><div style="font-size:13px;font-weight:600;">Верх</div><div style="font-size:10px;color:var(--muted);margin-top:2px;">TOPS</div></div>
+            <div class="q-cat" onclick="goCategory('bottom')"><div style="font-size:13px;font-weight:600;">Низ</div><div style="font-size:10px;color:var(--muted);margin-top:2px;">BOTTOMS</div></div>
+            <div class="q-cat" onclick="goCategory('outerwear')"><div style="font-size:13px;font-weight:600;">Верхняя</div><div style="font-size:10px;color:var(--muted);margin-top:2px;">COATS</div></div>
+            <div class="q-cat" onclick="goCategory('shoes')"><div style="font-size:13px;font-weight:600;">Обувь</div><div style="font-size:10px;color:var(--muted);margin-top:2px;">SHOES</div></div>
+            <div class="q-cat" onclick="goCategory('accessories')"><div style="font-size:13px;font-weight:600;">Детали</div><div style="font-size:10px;color:var(--muted);margin-top:2px;">EXTRAS</div></div>
+        </div>
+    </main>
 
     <!-- 1. ГАРДЕРОБ -->
     <main id="view-wardrobe" class="tab-view active">
@@ -180,7 +267,12 @@
 
     <!-- ПЛАВАЮЩИЙ ДОК-БАР -->
     <nav class="dock">
-        <div class="dock-btn active" data-view="wardrobe">
+                <div class="dock-btn active" data-view="home">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            <span>Главная</span>
+        </div>
+
+        <div class="dock-btn" data-view="wardrobe">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
             <span>Гардероб</span>
         </div>
@@ -220,7 +312,8 @@
         const savedCity = localStorage.getItem('lookly_city');
         if (savedCity) document.getElementById('city-in').value = savedCity;
 
-        const titles = { wardrobe: 'Гардероб', stylist: 'Стилист', looks: 'Лукбук', pro: 'Privé' };
+        const titles = { home: 'LOOKLY', wardrobe: 'Гардероб', stylist: 'Стилист', looks: 'Лукбук', pro: 'Privé' };
+
         function openTab(name) {
             haptic('light');
             document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
@@ -230,6 +323,43 @@
             document.getElementById('nav-title').innerText = titles[name] || 'LOOKLY';
             if (name === 'looks') loadLooks();
         }
+                 function goCategory(c) {
+            openTab('wardrobe');
+            document.querySelectorAll('.f-chip').forEach(x => x.classList.toggle('active', x.dataset.cat === c));
+            cat = c;
+            renderItems();
+        }
+
+        async function updateHomeWeather(city) {
+            const tempEl = document.getElementById('home-weather-temp');
+            const tipEl = document.getElementById('home-weather-tip');
+            if (!tempEl) return;
+            tempEl.innerText = city + ' • Обновляем...';
+            try {
+                const geo = await (await fetch(`https://open-meteo.com{encodeURIComponent(city)}&count=1&language=ru`)).json();
+                if (!geo.results?.length) { tempEl.innerText = city; tipEl.innerText = 'Город не найден, нажмите чтобы изменить'; return; }
+                const { latitude, longitude, name } = geo.results[0];
+                const w = await (await fetch(`https://open-meteo.com{latitude}&longitude=${longitude}&current_weather=true`)).json();
+                const t = Math.round(w.current_weather.temperature);
+                const sign = t > 0 ? '+' : '';
+                tempEl.innerText = `${name} • ${sign}${t}°C`;
+                tipEl.innerText = t < 5 ? 'Прохладно — время многослойности и пальто' : t < 18 ? 'Свежо — отлично подойдёт тренч или жакет' : 'Тепло — лёгкие ткани и свободный силуэт';
+            } catch (e) {
+                tempEl.innerText = city;
+                tipEl.innerText = 'Нажмите, чтобы изменить город';
+            }
+        }
+
+        function changeCity() {
+            const next = prompt('Введите ваш город:', document.getElementById('city-in').value || 'Москва');
+            if (next && next.trim()) {
+                const c = next.trim();
+                localStorage.setItem('lookly_city', c);
+                document.getElementById('city-in').value = c;
+                updateHomeWeather(c);
+            }
+        }
+
         document.querySelectorAll('.dock-btn').forEach(b => b.addEventListener('click', () => openTab(b.dataset.view)));
 
         document.querySelectorAll('.f-chip').forEach(c => c.addEventListener('click', () => {
