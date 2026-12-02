@@ -22,20 +22,14 @@
             color: var(--ink); font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
             min-height: 100vh; padding-bottom: 115px; overflow-x: hidden; -webkit-font-smoothing: antialiased;
         }
-        .top-bar {
-            padding: 16px 18px 10px; display: flex; justify-content: space-between; align-items: center;
-            position: sticky; top: 0; z-index: 40;
-            background: rgba(216, 213, 206, 0.78); backdrop-filter: blur(20px);
-        }
-
-
+        
         .loc-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--ink); color: #FFF; font-size: 12px; font-weight: 600; padding: 7px 13px; border-radius: 99px; cursor: pointer; transition: transform 0.2s var(--spring); }
         .loc-pill:active { transform: scale(0.95); }
         .pro-tag { font-size: 11px; font-weight: 700; padding: 7px 13px; border-radius: 99px; background: var(--card); color: var(--ink); border: 1px solid var(--border); cursor: pointer; }
         .view { display: none; padding: 6px 18px 24px; }
         .view.active { display: block; animation: fadeUp 0.35s var(--spring); }
         @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .hero-heading { font-size: 28px; font-weight: 800; letter-spacing: -0.8px; line-height: 1.15; margin: 6px 0 14px; }
+ .hero-heading { font-family: 'Playfair Display', Georgia, serif; font-size: 30px; font-weight: 700; letter-spacing: -0.4px; line-height: 1.12; margin: 4px 0 16px; }
         .search-fake { display: flex; align-items: center; justify-content: space-between; background: var(--card); border-radius: 18px; padding: 14px 16px; margin-bottom: 18px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); cursor: pointer; }
         .cat-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 16px; scrollbar-width: none; }
         .cat-strip::-webkit-scrollbar { display: none; }
@@ -86,29 +80,29 @@
     </div>
 
     <!-- 1. ГЛАВНАЯ + ГАРДЕРОБ (STUDIO FEED) -->
-    <main id="view-home" class="view active">
+               <main id="view-home" class="view active">
         <div style="font-size:12px;font-weight:600;color:var(--muted);">LOOKLY STUDIO</div>
         <div class="hero-heading">Собери свой<br>идеальный образ</div>
 
-        <label for="file-in" class="search-fake">
-            <div style="display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;font-weight:500;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111113" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-                <span>Добавить новую вещь по фото...</span>
+            <input type="file" id="file-in" accept="image/*" style="display:none">
+        <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:10px;margin-bottom:18px;">
+            <div onclick="openView('stylist')" style="background:var(--ink);color:#FFF;border-radius:20px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;min-height:92px;cursor:pointer;box-shadow:0 12px 24px rgba(17,17,19,0.16);">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:10px;font-weight:700;letter-spacing:1.4px;color:#A1A1AA;">AI STYLIST</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2.2"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
+                </div>
+                <div style="font-size:15px;font-weight:700;line-height:1.2;">Собрать лук дня</div>
             </div>
-            <div style="width:30px;height:30px;border-radius:10px;background:var(--ink);color:#FFF;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;">+</div>
-        </label>
-        <input type="file" id="file-in" accept="image/*" style="display:none">
-
-        <div class="promo-banner" onclick="openView('stylist')">
-            <div>
-                <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;color:#A1A1AA;margin-bottom:4px;">AI STYLIST</div>
-                <div style="font-size:18px;font-weight:800;margin-bottom:3px;">Подобрать лук дня</div>
-                <div style="font-size:12px;color:#A1A1AA;">Умный подбор под вашу погоду</div>
-            </div>
-            <div style="width:44px;height:44px;border-radius:16px;background:#FFF;color:var(--ink);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
-            </div>
+            <label for="file-in" style="background:var(--card);color:var(--ink);border-radius:20px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;min-height:92px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.04);">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:10px;font-weight:700;letter-spacing:1.2px;color:var(--muted);">ADD ITEM</span>
+                    <span style="font-size:18px;font-weight:600;line-height:1;">+</span>
+                </div>
+                <div style="font-size:15px;font-weight:700;line-height:1.2;">Добавить вещь</div>
+            </label>
         </div>
+
+            
 
         <div class="cat-strip" id="cat-strip">
             <div class="cat-box active" data-cat="all"><span>Все</span><span id="cnt-all" style="font-size:10px;opacity:0.7;">0</span></div>
