@@ -9,110 +9,116 @@ document.write('<script src="' + 'https://telegram.org' + '/js/telegram-web-app.
 
    </script>
 
-    <link rel="preconnect" href="https://googleapis.com">
-    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+      <script>
+    document.write('<link rel="stylesheet" href="' + 'https://googleapis.com' + '/css2?family=Manrope:wght@400;500;600;700;800&display=swap' + '">');
+    </script>
 
-<script>
-document.write('<link rel="stylesheet" href="' + 'https://googleapis.com' + '/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap' + '">');
-</script>
-
-             <link rel="stylesheet" href="https://googleapis.com">
-    <style>
+    
+         <style>
         :root {
-            --night: #0B0B0B;
-            --charcoal: #2B2B2B;
-            --iron: #565656;
-            --silver: #B3B3B3;
-            --cloud: #E0E0E0;
-            --sand: #E3D5BB;
-            --eggshell: #F2ECDD;
-            --wheat: #C8AA6F;
-            --gold: #A07F3A;
-            --gold-grad: linear-gradient(135deg, #DFC286 0%, #C8AA6F 50%, #A07F3A 100%);
+            --bg: #111113;
+            --card-light: #F5F2EC;
+            --card-dark: #1C1C20;
+            --ink-light: #F7F5F0;
+            --ink-dark: #141416;
+            --muted: #8E8D94;
+            --gold: #D4B475;
+            --gold-grad: linear-gradient(135deg, #E6C98E 0%, #C8AA6F 55%, #A07F3A 100%);
+            --border: rgba(255, 255, 255, 0.09);
             --spring: cubic-bezier(0.22, 1, 0.36, 1);
         }
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         body {
-            background-color: #E5E1D8;
-            background-image: linear-gradient(180deg, #EBE7DF 0%, #DFDBD1 100%);
+            background-color: #111113;
+            background-image: radial-gradient(circle at 80% 0%, rgba(212, 180, 117, 0.14) 0%, transparent 45%);
             background-attachment: fixed;
-            color: var(--night);
+            color: var(--ink-light);
             font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
             min-height: 100vh; padding-bottom: 112px; overflow-x: hidden; -webkit-font-smoothing: antialiased;
         }
         .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 10px; }
-        .loc-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--charcoal); color: var(--eggshell); font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 99px; cursor: pointer; transition: transform 0.2s var(--spring); }
-        .loc-pill:active { transform: scale(0.96); }
-        .pro-tag { font-size: 10px; font-weight: 800; letter-spacing: 1.4px; padding: 8px 14px; border-radius: 99px; background: var(--gold-grad); color: var(--night); border: none; cursor: pointer; box-shadow: 0 4px 14px rgba(160,127,58,0.28); }
+        .loc-pill { display: inline-flex; align-items: center; gap: 6px; background: var(--card-dark); color: var(--ink-light); border: 1px solid var(--border); font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 99px; cursor: pointer; }
+        .pro-tag { font-size: 10px; font-weight: 800; letter-spacing: 1.4px; padding: 8px 14px; border-radius: 99px; background: var(--gold-grad); color: var(--ink-dark); border: none; cursor: pointer; }
         .view { display: none; padding: 4px 18px 24px; }
         .view.active { display: block; animation: fadeUp 0.3s var(--spring); }
         @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-        .hero-heading { font-family: 'Manrope', -apple-system, sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -0.7px; line-height: 1.15; margin: 4px 0 18px; color: var(--night); }
-        .search-fake { display: flex; align-items: center; justify-content: space-between; background: #F7F5F0; border: 1px solid rgba(11,11,11,0.08); border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; }
-        .cat-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 16px; scrollbar-width: none; }
-        .cat-strip::-webkit-scrollbar { display: none; }
-        .cat-box { min-width: 72px; background: #F7F5F0; border: 1px solid rgba(11,11,11,0.07); border-radius: 14px; padding: 11px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--iron); cursor: pointer; transition: all 0.2s var(--spring); flex-shrink: 0; }
-        .cat-box.active { background: var(--charcoal); border-color: var(--charcoal); color: var(--eggshell); }
-        .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-        .item-tile { background: #F9F8F5; border: 1px solid rgba(11,11,11,0.07); border-radius: 18px; padding: 9px; display: flex; flex-direction: column; gap: 7px; animation: popIn 0.3s var(--spring) backwards; }
-        @keyframes popIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
-        .tile-media { width: 100%; aspect-ratio: 3/4; background: #EFECE5; border-radius: 13px; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-        .tile-media img { width: 100%; height: 100%; object-fit: contain; padding: 10px; }
-        .tile-del { position: absolute; top: 7px; right: 7px; width: 24px; height: 24px; border-radius: 50%; background: rgba(11,11,11,0.08); border: none; color: var(--night); font-size: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-        .tile-badge { position: absolute; bottom: 7px; left: 7px; background: rgba(249,248,245,0.92); padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; color: var(--charcoal); }
-        .tile-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; color: var(--night); }
-        .tile-meta { font-size: 11px; color: var(--iron); padding: 0 2px 2px; margin-top: -4px; }
+        .hero-heading { font-size: 26px; font-weight: 800; letter-spacing: -0.6px; line-height: 1.15; margin: 4px 0 16px; color: var(--ink-light); }
 
-        /* БЛОКИ В ЦВЕТАХ CHARCOAL & GOLD */
-        .lux-dark-box {
-            background: linear-gradient(145deg, #2B2B2B 0%, #141414 100%);
-            color: var(--eggshell); border-radius: 20px; padding: 18px;
-            border: 1px solid rgba(200,170,111,0.35);
-            box-shadow: 0 10px 24px rgba(11,11,11,0.16);
-            transition: transform 0.2s var(--spring);
-        }
-        .lux-dark-box:active { transform: scale(0.98); }
-        .lux-light-box {
-            background: var(--sand); color: var(--night); border-radius: 20px; padding: 18px;
-            border: 1px solid rgba(160,127,58,0.22);
-            transition: transform 0.2s var(--spring);
-        }
-        .lux-light-box:active { transform: scale(0.98); }
-        .lux-kicker { font-size: 10px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--wheat); }
-
-        /* СТРОГИЕ КАРТОЧКИ СЦЕНАРИЕВ БЕЗ ЛИШНЕГО ШУМА */
-        .occ-card {
+        /* 1. ВЕРХНИЙ HERO-БАННЕР КАК НА РЕФЕРЕНСЕ */
+        .hero-banner {
             position: relative; overflow: hidden;
-            background: #F7F5F0; border-radius: 18px; padding: 16px; min-height: 92px;
-            border: 1px solid rgba(11,11,11,0.08); cursor: pointer; color: var(--night);
-            display: flex; flex-direction: column; justify-content: space-between;
-            transition: all 0.22s var(--spring);
+            background: linear-gradient(145deg, #232227 0%, #161619 100%);
+            border: 1px solid rgba(212, 180, 117, 0.35);
+            border-radius: 28px; padding: 22px; margin-bottom: 14px;
+            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
         }
-        .occ-card:active { transform: scale(0.97); }
-        .occ-card.selected {
-            background: var(--charcoal);
-            border-color: var(--wheat); color: var(--eggshell);
-            box-shadow: 0 10px 24px rgba(11,11,11,0.18);
+        .hero-banner::after {
+            content: ''; position: absolute; right: -24px; bottom: -24px; width: 150px; height: 150px;
+            border-radius: 50%; background: radial-gradient(circle, rgba(212,180,117,0.22) 0%, transparent 70%); pointer-events: none;
         }
-        .occ-title { font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
-        .occ-sub { font-size: 11px; color: var(--iron); font-weight: 600; margin-top: 3px; }
-        .occ-card.selected .occ-sub { color: var(--sand); }
-        .occ-art { display: none; }
-        .occ-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--silver); transition: all 0.22s var(--spring); }
-        .occ-card.selected .occ-dot { background: var(--wheat); box-shadow: 0 0 0 3px rgba(200,170,111,0.25); }
+        .hero-pill-btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: var(--card-light); color: var(--ink-dark);
+            font-size: 13px; font-weight: 800; padding: 12px 22px; border-radius: 99px;
+            border: none; cursor: pointer; margin-top: 18px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25); transition: transform 0.2s var(--spring);
+        }
+        .hero-pill-btn:active { transform: scale(0.95); }
 
-        .btn-dark { width: 100%; padding: 16px; border-radius: 16px; border: none; background: var(--gold-grad); color: var(--night); font-size: 14px; font-weight: 800; letter-spacing: 0.2px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.2s var(--spring); box-shadow: 0 8px 20px rgba(160,127,58,0.28); }
+        /* 2. ТРИ КВАДРАТНЫЕ КАРТОЧКИ-ДЕЙСТВИЯ КАК НА РЕФЕРЕНСЕ */
+        .tri-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
+        .tri-card {
+            background: var(--card-light); color: var(--ink-dark);
+            border-radius: 20px; padding: 14px 12px;
+            display: flex; flex-direction: column; justify-content: space-between; min-height: 112px;
+            cursor: pointer; transition: transform 0.2s var(--spring);
+        }
+        .tri-card:active { transform: scale(0.96); }
+        .tri-card.accent { background: var(--gold-grad); color: var(--ink-dark); }
+        .tri-icon { width: 32px; height: 32px; border-radius: 10px; background: rgba(20,20,22,0.1); display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+        .tri-title { font-size: 13px; font-weight: 800; letter-spacing: -0.2px; }
+        .tri-sub { font-size: 10px; font-weight: 600; color: rgba(20,20,22,0.65); margin-top: 2px; line-height: 1.25; }
+
+        /* 3. ФИЛЬТР КАТЕГОРИЙ И СЕТКА ВЕЩЕЙ */
+        .cat-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 14px; scrollbar-width: none; }
+        .cat-strip::-webkit-scrollbar { display: none; }
+        .cat-box { padding: 8px 14px; background: var(--card-dark); border: 1px solid var(--border); border-radius: 99px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; white-space: nowrap; transition: all 0.2s var(--spring); }
+        .cat-box.active { background: var(--card-light); border-color: var(--card-light); color: var(--ink-dark); }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .item-tile { background: var(--card-light); color: var(--ink-dark); border-radius: 22px; padding: 10px; display: flex; flex-direction: column; gap: 8px; animation: popIn 0.3s var(--spring) backwards; }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+        .tile-media { width: 100%; aspect-ratio: 3/4; background: #EAE6DD; border-radius: 15px; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .tile-media img { width: 100%; height: 100%; object-fit: contain; padding: 10px; }
+        .tile-del { position: absolute; top: 7px; right: 7px; width: 24px; height: 24px; border-radius: 50%; background: rgba(20,20,22,0.1); border: none; color: var(--ink-dark); font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .tile-badge { position: absolute; bottom: 7px; left: 7px; background: var(--ink-dark); padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; color: var(--gold); }
+        .tile-name { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; color: var(--ink-dark); }
+        .tile-meta { font-size: 11px; font-weight: 600; color: #686661; padding: 0 2px 2px; margin-top: -5px; }
+
+        /* ОСТАЛЬНЫЕ ВКЛАДКИ (СТИЛИСТ, ЛУКБУК, PRIVÉ) */
+        .search-fake { display: flex; align-items: center; gap: 10px; background: var(--card-dark); border: 1px solid var(--border); border-radius: 16px; padding: 13px 16px; margin-bottom: 14px; }
+        .lux-dark-box { background: linear-gradient(145deg, #232227 0%, #151518 100%); color: var(--ink-light); border-radius: 24px; padding: 22px; border: 1px solid rgba(212,180,117,0.35); box-shadow: 0 14px 30px rgba(0,0,0,0.4); }
+        .lux-kicker { font-size: 10px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold); }
+        .occ-card { background: var(--card-dark); border-radius: 18px; padding: 16px; min-height: 90px; border: 1px solid var(--border); cursor: pointer; color: var(--ink-light); display: flex; flex-direction: column; justify-content: space-between; transition: all 0.22s var(--spring); }
+        .occ-card:active { transform: scale(0.97); }
+        .occ-card.selected { background: var(--card-light); border-color: var(--gold); color: var(--ink-dark); }
+        .occ-title { font-size: 15px; font-weight: 800; }
+        .occ-sub { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 3px; }
+        .occ-card.selected .occ-sub { color: #686661; }
+        .occ-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.18); }
+        .occ-card.selected .occ-dot { background: var(--ink-dark); }
+        .btn-dark { width: 100%; padding: 16px; border-radius: 99px; border: none; background: var(--gold-grad); color: var(--ink-dark); font-size: 14px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 8px 24px rgba(212,180,117,0.25); }
         .btn-dark:active { transform: scale(0.97); }
-        .float-dock { position: fixed; bottom: 18px; left: 16px; right: 16px; height: 66px; background: var(--night); border: 1px solid rgba(200,170,111,0.25); border-radius: 33px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; z-index: 100; box-shadow: 0 16px 36px rgba(11,11,11,0.28); }
-        .dock-tab { height: 50px; padding: 0 14px; border-radius: 25px; display: flex; align-items: center; justify-content: center; gap: 7px; color: var(--silver); font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.25s var(--spring); }
+        .float-dock { position: fixed; bottom: 18px; left: 16px; right: 16px; height: 66px; background: rgba(24, 24, 28, 0.94); backdrop-filter: blur(16px); border: 1px solid rgba(212,180,117,0.25); border-radius: 33px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; z-index: 100; box-shadow: 0 18px 40px rgba(0,0,0,0.65); }
+        .dock-tab { height: 50px; padding: 0 14px; border-radius: 25px; display: flex; align-items: center; justify-content: center; gap: 7px; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.25s var(--spring); }
         .dock-tab span { display: none; }
-        .dock-tab.active { background: var(--gold-grad); color: var(--night); padding: 0 18px; }
+        .dock-tab.active { background: var(--gold-grad); color: var(--ink-dark); padding: 0 18px; }
         .dock-tab.active span { display: inline; }
-        #loader { position: fixed; inset: 0; background: rgba(229,225,216,0.92); backdrop-filter: blur(12px); z-index: 999; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+        #loader { position: fixed; inset: 0; background: rgba(17,17,19,0.9); backdrop-filter: blur(12px); z-index: 999; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--ink-light); }
         #loader.show { display: flex; }
-        .spinner { width: 32px; height: 32px; border: 3px solid rgba(11,11,11,0.12); border-top-color: var(--gold); border-radius: 50%; animation: rot 0.7s linear infinite; }
+        .spinner { width: 32px; height: 32px; border: 3px solid rgba(255,255,255,0.12); border-top-color: var(--gold); border-radius: 50%; animation: rot 0.7s linear infinite; }
         @keyframes rot { to { transform: rotate(360deg); } }
     </style>
+
 
 
 
@@ -136,61 +142,74 @@ document.write('<link rel="stylesheet" href="' + 'https://googleapis.com' + '/cs
         <div class="pro-tag" id="tier-pill" onclick="openView('pro')">FREE</div>
     </div>
 
-    <!-- 1. ГЛАВНАЯ + ГАРДЕРОБ (STUDIO FEED) -->
-               <main id="view-home" class="view active">
-        <div style="font-size:12px;font-weight:600;color:var(--muted);">LOOKLY STUDIO</div>
-        <div class="hero-heading">Собери свой<br>идеальный образ</div>
+       <!-- 1. ГЛАВНАЯ + ГАРДЕРОБ (STUDIO FEED) -->
+    <main id="view-home" class="view active">
         <input type="file" id="file-in" accept="image/*" style="display:none">
 
-                 <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:10px;margin-bottom:18px;">
-            <div onclick="openView('stylist')" class="lux-dark-box" style="display:flex;flex-direction:column;justify-content:space-between;min-height:94px;cursor:pointer;">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <span class="lux-kicker">AI STYLIST</span>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C8AA6F" stroke-width="2.2"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
-                </div>
-                <div style="font-size:16px;font-weight:800;line-height:1.2;">Собрать лук дня</div>
+        <!-- ВЕРХНИЙ HERO-БАННЕР КАК НА РЕФЕРЕНСЕ -->
+        <div class="hero-banner">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D4B475" stroke-width="2.2"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
+                <span style="font-size:11px;font-weight:800;letter-spacing:1.6px;color:var(--gold);">LOOKLY AI STYLIST</span>
             </div>
-            <label for="file-in" class="lux-light-box" style="display:flex;flex-direction:column;justify-content:space-between;min-height:94px;cursor:pointer;">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <span style="font-size:10px;font-weight:800;letter-spacing:1.4px;color:var(--iron);">ADD ITEM</span>
-                    <span style="font-size:18px;font-weight:700;line-height:1;color:var(--night);">+</span>
-                </div>
-                <div style="font-size:16px;font-weight:800;line-height:1.2;">Добавить вещь</div>
-            </label>
+            <div style="font-size:25px;font-weight:800;line-height:1.18;letter-spacing:-0.5px;color:var(--ink-light);max-width:85%;">
+                Собери свой идеальный образ
+            </div>
+            <div style="font-size:12px;font-weight:600;color:var(--muted);margin-top:6px;">
+                В гардеробе: <span id="hero-cnt" style="color:var(--ink-light);">0</span> вещей • Подбор по погоде
+            </div>
+            <button class="hero-pill-btn" onclick="openView('stylist')">Собрать лук дня</button>
         </div>
 
-        
+        <!-- 3 КВАДРАТНЫЕ КАРТОЧКИ КАК НА РЕФЕРЕНСЕ -->
+        <div class="tri-grid">
+            <label for="file-in" class="tri-card accent">
+                <div class="tri-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#141416" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+                </div>
+                <div>
+                    <div class="tri-title">Добавить</div>
+                    <div class="tri-sub">Загрузить новую вещь</div>
+                </div>
+            </label>
+            <div class="tri-card" onclick="openView('stylist')">
+                <div class="tri-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#141416" stroke-width="2.2"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
+                </div>
+                <div>
+                    <div class="tri-title">Капсула</div>
+                    <div class="tri-sub">Аудит и сет на 5 дней</div>
+                </div>
+            </div>
+            <div class="tri-card" onclick="openView('looks')">
+                <div class="tri-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#141416" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                </div>
+                <div>
+                    <div class="tri-title">Лукбук</div>
+                    <div class="tri-sub">Сохранённые образы</div>
+                </div>
+            </div>
+        </div>
 
-            
+        <!-- ЗАГОЛОВОК СЕКЦИИ И ФИЛЬТР КАК НА РЕФЕРЕНСЕ -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <div style="font-size:17px;font-weight:800;letter-spacing:-0.3px;">Мой гардероб</div>
+            <span id="cnt-all" style="font-size:12px;font-weight:800;background:var(--gold-grad);color:var(--ink-dark);padding:2px 9px;border-radius:99px;">0</span>
+        </div>
 
         <div class="cat-strip" id="cat-strip">
-            <div class="cat-box active" data-cat="all"><span>Все</span><span id="cnt-all" style="font-size:10px;opacity:0.7;">0</span></div>
-            <div class="cat-box" data-cat="top"><span>Верх</span><span style="font-size:10px;opacity:0.6;">Tops</span></div>
-            <div class="cat-box" data-cat="bottom"><span>Низ</span><span style="font-size:10px;opacity:0.6;">Pants</span></div>
-            <div class="cat-box" data-cat="outerwear"><span>Верхняя</span><span style="font-size:10px;opacity:0.6;">Coats</span></div>
-            <div class="cat-box" data-cat="shoes"><span>Обувь</span><span style="font-size:10px;opacity:0.6;">Shoes</span></div>
-            <div class="cat-box" data-cat="accessories"><span>Детали</span><span style="font-size:10px;opacity:0.6;">Extra</span></div>
+            <div class="cat-box active" data-cat="all">Все</div>
+            <div class="cat-box" data-cat="top">Верх</div>
+            <div class="cat-box" data-cat="bottom">Низ</div>
+            <div class="cat-box" data-cat="outerwear">Верхняя</div>
+            <div class="cat-box" data-cat="shoes">Обувь</div>
+            <div class="cat-box" data-cat="accessories">Детали</div>
         </div>
 
         <div class="grid-2" id="items-grid"></div>
-                           <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:10px;margin-bottom:18px;">
-            <div onclick="openView('stylist')" class="lux-dark-box" style="display:flex;flex-direction:column;justify-content:space-between;min-height:98px;cursor:pointer;">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <span class="lux-kicker">AI STYLIST</span>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#DFC79D" stroke-width="2"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg>
-                </div>
-                <div style="font-family:'Playfair Display',Georgia,serif;font-size:17px;font-weight:600;line-height:1.2;">Собрать лук дня</div>
-            </div>
-            <label for="file-in" class="lux-light-box" style="display:flex;flex-direction:column;justify-content:space-between;min-height:98px;cursor:pointer;">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <span style="font-size:10px;font-weight:700;letter-spacing:1.4px;color:var(--muted);">ADD ITEM</span>
-                    <span style="font-size:18px;font-weight:500;line-height:1;color:var(--ink);">+</span>
-                </div>
-                <div style="font-family:'Playfair Display',Georgia,serif;font-size:17px;font-weight:600;line-height:1.2;">Добавить вещь</div>
-            </label>
-        </div>
-
     </main>
+
 
     <!-- 2. ИИ-СТИЛИСТ -->
     <main id="view-stylist" class="view">
