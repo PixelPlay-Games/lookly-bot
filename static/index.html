@@ -15,8 +15,8 @@
         .view.active { display: block; animation: fadeUp 0.28s var(--spring); }
         @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
         .top-bar { display: flex; align-items: center; justify-content: space-between; padding: 14px 0 10px; }
-        .hero-heading { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.15; margin: 4px 0 16px; color: var(--ink); }
-             .hero-shell { position: relative; overflow: hidden; margin: 0 -18px 0 -18px; padding: 14px 20px 38px 20px; background: var(--dark); color: #FFFFFF; border-radius: 0 0 36px 36px; box-shadow: 0 16px 34px rgba(28, 30, 33, 0.16); }
+                  .hero-shell { position: relative; overflow: hidden; margin: 0 -18px 14px -18px; padding: 14px 20px 26px 20px; background: linear-gradient(135deg, #121316 0%, #26292E 100%); color: #FFFFFF; border-radius: 0 0 32px 32px; box-shadow: 0 12px 28px rgba(18, 19, 22, 0.14); }
+
 
         .hero-top-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; position: relative; z-index: 3; }
         .loc-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.12); color: #FFF; font-size: 12px; font-weight: 700; padding: 7px 13px; border-radius: 99px; cursor: pointer; }
@@ -27,10 +27,11 @@
         .hero-left { position: relative; z-index: 2; max-width: 62%; }
         .hero-pill-btn { display: inline-flex; align-items: center; justify-content: center; background: #FFF; color: var(--ink); font-size: 13px; font-weight: 800; padding: 12px 24px; border-radius: 99px; border: none; cursor: pointer; margin-top: 18px; box-shadow: 0 8px 20px rgba(0,0,0,0.25); transition: transform 0.2s var(--spring); }
         .hero-pill-btn:active { transform: scale(0.95); }
-             .tri-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: -22px 0 22px; position: relative; z-index: 4; }
-        .tri-card { background: var(--card); color: var(--ink); border-radius: 22px; padding: 14px 12px; display: flex; flex-direction: column; justify-content: space-between; min-height: 112px; box-shadow: 0 10px 24px rgba(20, 20, 22, 0.08); border: 1px solid rgba(255,255,255,0.8); cursor: pointer; transition: transform 0.2s var(--spring); }
+                     .tri-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 22px; position: relative; z-index: 4; }
+        .tri-card { background: var(--card); color: var(--ink); border-radius: 20px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; min-height: 92px; box-shadow: 0 4px 14px rgba(0,0,0,0.04); cursor: pointer; transition: transform 0.2s var(--spring); }
         .tri-card:active { transform: scale(0.96); }
-        .tri-card.dark { background: #141518; color: #FFF; border: 1px solid rgba(255,255,255,0.12); box-shadow: 0 12px 26px rgba(18, 19, 22, 0.24); }
+        .tri-card.dark { background: var(--card); color: var(--ink); border: 1.5px solid #1C1E21; box-shadow: 0 4px 14px rgba(0,0,0,0.04); }
+
 
         .tri-card.dark { background: var(--dark); color: #FFF; box-shadow: 0 8px 20px rgba(28,30,33,0.14); }
         .tri-icon { width: 32px; height: 32px; border-radius: 10px; background: rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
