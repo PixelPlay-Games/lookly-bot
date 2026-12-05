@@ -240,7 +240,7 @@ async def api_generate_look(request):
     ])
     prompt = (
         f"Гардероб клиента:\n{wardrobe_text}\n\n"
-        f"Собери безупречный образ в эстетике Quiet Luxury под повод: {occasion}.{weather_block}\n"
+           f"Собери безупречный образ под повод: { {'casual': 'повседневный город (Quiet Luxury)', 'business': 'деловой офис и встречи', 'evening': 'вечерний выход и ужин', 'travel': 'комфортная поездка и дорога', 'sport': 'спорт, зал и активный отдых', 'date': 'романтическое свидание с акцентами'}.get(occasion, occasion) }.{weather_block}\n"
         "Правила подбора:\n"
         "1. Собери гармоничную базу (верх + низ, и при необходимости верхнюю одежду и обувь).\n"
         f"{acc_rule}\n"
@@ -399,50 +399,30 @@ async def api_try_on(request):
 
 async def api_wardrobe_audit(request):
     data = await request.json()
-    user_id = int(data.get("user_id", 0))
-    mode = data.get("mode", "audit")
-
-    user = db.get_or_create_user(user_id)
-    if not user.get("is_pro"):
+    user_id, mode, hero_id = int(data.get("user_id", 0)), data.get("mode", "audit"), int(data.get("item_id", 0))
+    if not db.get_or_create_user(user_id).get("is_pro"):
         return web.json_response({"error": "PRO_REQUIRED"})
-
     items = db.get_user_wardrobe(user_id)
     if len(items) < 2:
-        return web.json_response({"error": "Добавьте в гардероб хотя бы 2–3 вещи для анализа."})
-
-    wardrobe_text = "\n".join([
-        f"- {i['description']} (Категория: {i['category']}, Цвет: {i['color']}, Стиль: {i['style']}, Сезон: {i['season']})"
-        for i in items
-    ])
-
-    if mode == "capsule":
-        task_text = (
-            "Составь готовую капсулу на 5 рабочих и выходных дней из вещей клиента. "
-            "Распиши 5 конкретных сочетаний (День 1 — День 5) из имеющихся вещей так, чтобы образы не повторялись и выглядели дорого."
-        )
+        return web.json_response({"error": "Добавьте хотя бы 2–3 вещи в гардероб."})
+    w_txt = "\n".join([f"ID:{i['id']} | {i['category']} | {i['description']} ({i['color']}, {i['style']}, {i['season']})" for i in items])
+    if mode == "audit":
+        prompt = f"Гардероб:\n{w_txt}\nПроведи аудит базы Quiet Luxury и назови 4 вещи/аксессуара для докупки. Верни JSON: {{\"title\": \"Аудит гардероба\", \"report\": \"текст с \\n\", \"days\": []}}"
     else:
-        task_text = (
-            "Проведи профессиональный аудит текущего гардероба в стиле Quiet Luxury. "
-            "1) Оцени сильные стороны текущей базы. "
-            "2) Назови ровно 4 конкретные вещи или аксессуара (например, кожаный ремень, тёмно-синий блейзер, лоферы, минималистичные часы), "
-            "которые нужно докупить, чтобы количество сочетаний выросло в 3 раза, и объясни с чем из гардероба клиента их носить."
-        )
-
-    prompt = (
-        f"Гардероб клиента:\n{wardrobe_text}\n\n"
-        f"{task_text}\n"
-        "Верни ТОЛЬКО валидный JSON:\n"
-        '{"title": "Заголовок отчёта на русском", "report": "структурированный, понятный текст от стилиста с абзацами (используй переносы строк \\n)"}'
-    )
-
+        tasks = {
+            "capsule": "Собери капсулу на 5 дней (День 1 — День 5) из этих вещей.",
+            "weekend": "Собери компактную капсулу на 3 дня поездки/уикенда (День 1 — День 3).",
+            "hero": f"Собери 3 разных образа (Офис, Прогулка, Вечер) обязательно с вещью ID:{hero_id}."
+        }
+        prompt = f"Гардероб:\n{w_txt}\n{tasks.get(mode, tasks['capsule'])}\nВерни JSON: {{\"title\": \"Название капсулы\", \"report\": \"краткий совет\", \"days\": [{{\"label\": \"День 1 • Офис\", \"ids\":, \"note\": \"пояснение\"}}]}}"
     try:
         res = await ask_gemini_json(prompt)
-        return web.json_response({
-            "title": res.get("title", "Персональный отчёт стилиста"),
-            "report": res.get("report", "")
-        })
+        by_id = {i["id"]: i for i in items}
+        days = [{"label": d.get("label", ""), "note": d.get("note", ""), "items": [by_id[x] for x in d.get("ids", []) if x in by_id]} for d in res.get("days", [])]
+        return web.json_response({"title": res.get("title", "Капсула"), "report": res.get("report", ""), "days": days})
     except Exception:
-        return web.json_response({"error": "Не удалось сформировать отчёт. Попробуйте через пару секунд."})
+        return web.json_response({"error": "Не удалось собрать капсулу. Попробуйте ещё раз."})
+
 
 
 async def start_web_server():
