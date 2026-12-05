@@ -105,7 +105,7 @@
                 <div class="tri-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></div>
                 <div><div class="tri-title">Добавить</div><div class="tri-sub">Загрузить новую вещь</div></div>
             </label>
-            <div class="tri-card" onclick="openView('stylist')">
+                   <div class="tri-card" onclick="openCapsuleStudio()">
                 <div class="tri-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#141416" stroke-width="2.2"><path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/></svg></div>
                 <div><div class="tri-title">Капсула</div><div class="tri-sub">Аудит и сет на 5 дней</div></div>
             </div>
@@ -154,14 +154,20 @@
             <div id="res-advice" style="font-size:13px;line-height:1.55;padding-top:12px;border-top:1px solid rgba(0,0,0,0.06);margin-bottom:14px;"></div>
             <button class="btn-dark" id="save-btn" style="background:#EFECE6;color:var(--ink);box-shadow:none;">Сохранить в лукбук</button>
         </div>
-        <div style="margin-top:20px;background:var(--card);border-radius:24px;padding:16px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><span style="font-size:14px;font-weight:800;">Аудит гардероба</span><span style="font-size:10px;font-weight:800;padding:4px 9px;border-radius:99px;background:var(--dark);color:#FFF;">PRIVÉ</span></div>
-            <div class="grid-2">
-                <div class="occ-card" id="audit-buy-btn" style="background:var(--bg);padding:14px;min-height:auto;"><div style="font-size:13px;font-weight:800;">Что докупить</div><div style="font-size:11px;color:var(--muted);">Базовый список</div></div>
-                <div class="occ-card" id="audit-cap-btn" style="background:var(--bg);padding:14px;min-height:auto;"><div style="font-size:13px;font-weight:800;">Капсула 5 дней</div><div style="font-size:11px;color:var(--muted);">На неделю</div></div>
+              <div id="capsule-studio" style="margin-top:20px;background:var(--card);border-radius:24px;padding:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><span style="font-size:15px;font-weight:800;">Капсульная студия</span><span style="font-size:10px;font-weight:800;padding:4px 9px;border-radius:99px;background:var(--dark);color:#FFF;">PRIVÉ</span></div>
+            <div class="grid-2" style="margin-bottom:10px;">
+                <div class="occ-card" id="audit-cap-btn" style="background:var(--bg);padding:14px;min-height:auto;"><div style="font-size:13px;font-weight:800;">Сет на 5 дней</div><div style="font-size:11px;color:var(--muted);">Рабочая неделя</div></div>
+                <div class="occ-card" id="audit-wk-btn" style="background:var(--bg);padding:14px;min-height:auto;"><div style="font-size:13px;font-weight:800;">Уикенд 3 дня</div><div style="font-size:11px;color:var(--muted);">В поездку</div></div>
             </div>
-            <div id="audit-box" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid rgba(0,0,0,0.06);"><div id="audit-h" style="font-size:14px;font-weight:800;margin-bottom:6px;"></div><div id="audit-p" style="font-size:13px;line-height:1.55;white-space:pre-line;"></div></div>
+            <div class="occ-card" id="audit-buy-btn" style="background:var(--bg);padding:13px 14px;min-height:auto;"><div style="font-size:13px;font-weight:800;">Шопинг-аудит базы</div><div style="font-size:11px;color:var(--muted);">Что докупить к гардеробу</div></div>
+            <div id="audit-box" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid rgba(0,0,0,0.06);">
+                <div id="audit-h" style="font-size:15px;font-weight:800;margin-bottom:6px;"></div>
+                <div id="audit-p" style="font-size:13px;line-height:1.55;white-space:pre-line;color:var(--muted);"></div>
+                <div id="audit-days" style="margin-top:12px;"></div>
+            </div>
         </div>
+
     </main>
     <main id="view-looks" class="view">
         <div class="top-bar"><span style="font-size:12px;font-weight:700;color:var(--muted);">LOOKLY STUDIO</span></div>
