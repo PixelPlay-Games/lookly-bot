@@ -294,20 +294,28 @@
             } catch (e) { box.innerHTML = ''; }
         }
         async function delLook(id) { if (!confirm('Удалить образ?')) return; await fetch('/api/delete_look', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId, look_id: id }) }); loadLooks(); }
-        async function runAudit(mode) {
-            haptic('medium'); const ld = document.getElementById('loader'); document.getElementById('loader-text').innerText = mode === 'capsule' ? 'Собираем капсулу...' : 'Анализируем...'; ld.classList.add('show');
+                function openCapsuleStudio() { openView('stylist'); setTimeout(() => document.getElementById('capsule-studio')?.scrollIntoView({ behavior: 'smooth' }), 120); }
+        function buildHeroCapsule(id, e) { e?.stopPropagation(); openCapsuleStudio(); runAudit('hero', id); }
+        async function runAudit(mode, itemId = 0) {
+            haptic('medium'); const ld = document.getElementById('loader'); document.getElementById('loader-text').innerText = mode === 'audit' ? 'Анализируем...' : 'Собираем капсулу...'; ld.classList.add('show');
             try {
-                const d = await (await fetch('/api/wardrobe_audit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId, mode }) })).json();
+                const d = await (await fetch('/api/wardrobe_audit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId, mode, item_id: itemId }) })).json();
                 ld.classList.remove('show'); if (d.error === 'PRO_REQUIRED') { notify('Доступно с картой LOOKLY Privé'); return openView('pro'); } if (d.error) return notify(d.error);
-                document.getElementById('audit-h').innerText = d.title; document.getElementById('audit-p').innerText = d.report; document.getElementById('audit-box').style.display = 'block';
+                document.getElementById('audit-h').innerText = d.title; document.getElementById('audit-p').innerText = cleanTxt(d.report);
+                window._capDays = d.days || [];
+                document.getElementById('audit-days').innerHTML = window._capDays.map((day, idx) => `<div style="background:var(--bg);border-radius:18px;padding:12px;margin-bottom:10px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span style="font-size:13px;font-weight:800;">${day.label}</span><button onclick="saveCapDay(${idx})" style="border:none;background:var(--dark);color:#FFF;font-size:10px;font-weight:800;padding:5px 10px;border-radius:99px;cursor:pointer;">+ В лукбук</button></div><div class="grid-2" style="margin-bottom:8px;">${(day.items || []).map(it => `<div class="item-tile" style="padding:6px;border-radius:14px;box-shadow:none;"><div class="tile-media" style="aspect-ratio:1/1;"><img src="/api/photo/${it.file_id}"></div><div class="tile-name" style="font-size:11px;">${it.description}</div></div>`).join('')}</div><div style="font-size:12px;line-height:1.45;color:var(--ink);">${cleanTxt(day.note)}</div></div>`).join('');
+                document.getElementById('audit-box').style.display = 'block';
             } catch (e) { ld.classList.remove('show'); notify('Ошибка сети'); }
         }
+        async function saveCapDay(idx) { const day = window._capDays?.[idx]; if (!day) return; haptic('light'); const d = await (await fetch('/api/save_look', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId, occasion: day.label, advice: cleanTxt(day.note), items: day.items }) })).json(); notify(d.status === 'ok' ? 'Сохранено в Лукбук' : 'Ошибка'); }
         document.getElementById('audit-buy-btn').addEventListener('click', () => runAudit('audit'));
         document.getElementById('audit-cap-btn').addEventListener('click', () => runAudit('capsule'));
+        document.getElementById('audit-wk-btn').addEventListener('click', () => runAudit('weekend'));
         document.getElementById('pro-buy-btn').addEventListener('click', async () => {
             haptic('medium'); const d = await (await fetch('/api/create_invoice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId }) })).json();
             if (d.invoice_link && tg?.openInvoice) tg.openInvoice(d.invoice_link, s => { if (s === 'paid') loadWardrobe(); });
         });
+        
         loadWardrobe(); updateWeather(savedCity);
     </script>
 </body>
